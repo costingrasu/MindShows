@@ -607,6 +607,12 @@
     transform: rotate(45deg);
 }
 
+.irlpage-bk-arrow::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+}
+
 .irlpage-bk-arrow[data-dir="1"]::before {
     left: 3px;
     transform: rotate(-135deg);
@@ -826,6 +832,7 @@
     }
 
     .irlpage-bk-box {
+        flex: none;
         min-height: 554px;
         padding: 29px 10px 20px;
         scroll-margin-top: 84px;

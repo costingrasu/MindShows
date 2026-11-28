@@ -1172,6 +1172,7 @@ a.branch-node-container:focus-visible .branch-node {
     background-color: #000;
     position: relative;
     padding: 50px 45px;
+    overflow: hidden;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -1240,26 +1241,46 @@ a.branch-node-container:focus-visible .branch-node {
     margin: 0 auto 51px;
 }
 
-.irlgaming-placeholder {
-    width: 100%;
-    max-width: 1418px;
-    height: 602px;
-    max-height: 602px;
-    background: #1C1B1E;
-    border-radius: 14px;
-    padding: 30px;
-    border: 2px solid #EC226E;
-    box-shadow: 0 0 40px -10px #EC226E, inset 0 0 20px -5px #EC226E;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.home-irlgaming-section .journeys-home-card::after {
+    background-image: url('../images/symbol-irlGaming.webp');
 }
 
-.irlgaming-placeholder span {
-    font-size: 64px;
-    font-weight: 800;
-    color: #FFFFFF;
-    text-transform: none;
+.home-irlgaming-section .jhc-title {
+    overflow-wrap: anywhere;
+}
+
+.home-irlgaming-section .journeys-home-card:focus-within .jhc-hidden-content {
+    max-height: 300px;
+    opacity: 1;
+    margin-top: 20px;
+    transform: translateY(0);
+}
+
+.home-irlgaming-section .jhc-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+}
+
+.home-irlgaming-section span.journeys-home-btn {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.3);
+    color: rgba(255, 255, 255, 0.55);
+    pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    .home-irlgaming-section .journeys-home-card:hover .jhc-overlay {
+        background: linear-gradient(180.4deg, rgba(245, 56, 147, 0) 58.38%, rgba(78, 2, 30, 0.6) 101.67%), linear-gradient(178.92deg, rgba(0, 0, 0, 0) 20.3%, #1C1B1E 99.07%);
+    }
+
+    .home-irlgaming-section .journeys-home-btn:hover {
+        background: #EC226E;
+        border-color: #EC226E;
+        color: #FFFFFF;
+    }
 }
 
 .home-journeys-section {
@@ -2231,7 +2252,7 @@ a.branch-node-container:focus-visible .branch-node {
     }
 
     .home-irlgaming-section {
-        padding: 60px 20px;
+        padding: 60px 10px;
     }
 
     .irlgaming-subtitle {
@@ -2252,12 +2273,14 @@ a.branch-node-container:focus-visible .branch-node {
         margin: 0 auto 30px;
     }
 
-    .irlgaming-placeholder {
-        height: 250px;
+    .home-irlgaming-section .jhc-title {
+        font-size: 37px;
+        font-weight: 800;
     }
 
-    .irlgaming-placeholder span {
-        font-size: 32px;
+    .home-irlgaming-section .journeys-home-btn {
+        padding: 15px 29px;
+        font-size: 19px;
     }
 
     .home-journeys-section {

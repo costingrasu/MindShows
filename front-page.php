@@ -417,9 +417,36 @@ function render_branch_nodes( $nodes ) {
             <h2 class="irlgaming-title">IRL GAMING</h2>
             <h3 class="irlgaming-subtitle"><?php echo esc_html($irl_sub); ?></h3>
             <p class="irlgaming-description"><?php echo esc_html($irl_desc); ?></p>
-            <div class="irlgaming-placeholder">
-                <?php render_activity_element( $irl_mode, $irl_text, $irl_link, 'irlgaming-btn-text', 'Coming Soon', home_url('/irl-gaming') ); ?>
+
+            <?php $home_irl_games = function_exists('mindshows_irl_game_cards') ? mindshows_irl_game_cards() : array(); ?>
+            <?php if (!empty($home_irl_games)) : ?>
+            <div class="journeys-home-slideshow">
+                <div class="journeys-home-track">
+                    <?php foreach ($home_irl_games as $index => $game) :
+                        $game_img = $game['image_id'] ? wp_get_attachment_image_url($game['image_id'], 'large') : '';
+                        $game_img = $game_img ?: $game['image'];
+                    ?>
+                    <article class="journeys-home-card" data-index="<?php echo $index; ?>">
+                        <div class="jhc-bg" style="background-image: url('<?php echo esc_url($game_img); ?>');"></div>
+                        <div class="jhc-overlay"></div>
+                        <div class="jhc-content">
+                            <?php if ($game['title'] !== '') : ?>
+                            <h3 class="jhc-title"><?php echo esc_html($game['title']); ?></h3>
+                            <?php endif; ?>
+                            <div class="jhc-hidden-content">
+                                <?php if ($game['desc'] !== '') : ?>
+                                <p class="jhc-description"><?php echo esc_html($game['desc']); ?></p>
+                                <?php endif; ?>
+                                <a href="<?php echo esc_url($game['url']); ?>" class="jhc-btn"<?php if ($game['title'] !== '') : ?> aria-label="<?php echo esc_attr('View More - ' . $game['title']); ?>"<?php endif; ?>>View More</a>
+                            </div>
+                        </div>
+                    </article>
+                    <?php endforeach; ?>
+                </div>
             </div>
+            <?php endif; ?>
+
+            <?php render_activity_element( $irl_mode, $irl_text, $irl_link, 'journeys-home-btn', 'Afla mai Multe', home_url('/irl-gaming') ); ?>
         </div>
     </section>
 
