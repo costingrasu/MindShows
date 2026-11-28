@@ -16,7 +16,9 @@ if (!defined('ABSPATH')) {
                     <div class="devpage-book-desc"><?php echo wp_kses_post($args['desc']); ?></div>
                 </div>
 
+                <?php if ($args['btn_href'] !== '') : ?>
                 <a href="<?php echo esc_attr($args['btn_href']); ?>" class="devpage-btn devpage-book-btn"><?php echo esc_html($args['btn_text']); ?></a>
+                <?php endif; ?>
             </div>
         </div>
     </section>

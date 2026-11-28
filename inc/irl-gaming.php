@@ -145,7 +145,7 @@ function mindshows_register_irl_gaming_acf_fields() {
     );
 
     $page_toggles = array();
-    foreach (array('dirs' => 'Directii', 'games' => 'Jocuri valabile', 'book' => 'Book') as $slug => $label) {
+    foreach (array('dirs' => 'Directii', 'games' => 'Jocuri valabile', 'book' => 'Book', 'booking' => 'Inscriere') as $slug => $label) {
         $page_toggles[] = array(
             'key' => "field_irlpage_show_{$slug}",
             'label' => "Show {$label}?",
@@ -176,8 +176,66 @@ function mindshows_register_irl_gaming_acf_fields() {
         'location' => $page_location,
         'menu_order' => 2,
     ));
+
+    $booking_labels = array(
+        'irlpage_booking_title'       => 'Section Title',
+        'irlpage_booking_description' => 'Section Description',
+        'irlpage_public_subtitle'     => 'Public Games: Subtitle',
+        'irlpage_public_desc'         => 'Public Games: Description',
+        'irlpage_private_subtitle'    => 'Private Games: Subtitle',
+        'irlpage_private_desc'        => 'Private Games: Description',
+    );
+    $booking_fields = array();
+    foreach (mindshows_irlpage_booking_defaults() as $name => $default) {
+        $booking_fields[] = array(
+            'key' => "field_{$name}",
+            'label' => $booking_labels[$name],
+            'name' => $name,
+            'type' => strpos($name, '_desc') ? 'textarea' : 'text',
+            'rows' => 3,
+            'default_value' => $default,
+        );
+    }
+
+    acf_add_local_field_group(array(
+        'key' => 'group_irlpage_booking',
+        'title' => 'IRL Gaming Page: Inscriere',
+        'fields' => $booking_fields,
+        'location' => $page_location,
+        'menu_order' => 3,
+    ));
 }
 add_action('acf/init', 'mindshows_register_irl_gaming_acf_fields');
+
+function mindshows_irlpage_booking_defaults() {
+    $lorem = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque sapien libero, ultrices eget nunc mattis,';
+    return array(
+        'irlpage_booking_title'       => 'START NOW',
+        'irlpage_booking_description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation',
+        'irlpage_public_subtitle'     => 'Join an Available Group',
+        'irlpage_public_desc'         => $lorem,
+        'irlpage_private_subtitle'    => 'Organize your Private Event',
+        'irlpage_private_desc'        => $lorem,
+    );
+}
+
+function mindshows_irl_sessions_payload($post_id, $title) {
+    $payload = array('locations' => array(), 'sessions' => array());
+    foreach (mindshows_dev_expand_sessions($post_id) as $slot) {
+        if ($slot['date_end'] < current_time('Y-m-d')) {
+            continue;
+        }
+        $payload['sessions'][$slot['city']][] = array(
+            'year'  => (int) substr($slot['date_start'], 0, 4),
+            'month' => (int) substr($slot['date_start'], 5, 2) - 1,
+            'days'  => $slot['days'],
+            'time'  => $slot['time'],
+            'title' => $slot['title'] ?: $title,
+        );
+    }
+    $payload['locations'] = array_keys($payload['sessions']);
+    return $payload;
+}
 
 function mindshows_irl_booking_defaults() {
     $lorem = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque sapien libero, ultrices eget nunc mattis,';
@@ -201,14 +259,14 @@ function mindshows_irl_booking_defaults() {
 }
 
 function mindshows_irl_lines($text) {
-    return array_values(array_filter(array_map('sanitize_text_field', preg_split('/\R/', (string) $text))));
+    return array_values(array_unique(array_filter(array_map('sanitize_text_field', preg_split('/\R/', (string) $text)))));
 }
 
 function mindshows_irl_booking_settings($post_id) {
     $defaults = mindshows_irl_booking_defaults();
     $settings = array();
     foreach ($defaults as $name => $default) {
-        $value = get_field($name, $post_id);
+        $value = mindshows_field($name, $post_id);
         $settings[$name] = in_array($name, array('irl_public_intro', 'irl_private_intro'), true) ? trim((string) ($value ?? $default)) : ($value ?: $default);
     }
     foreach (array('irl_location_types', 'irl_objectives') as $name) {
@@ -463,6 +521,7 @@ function mindshows_irl_game_cards() {
         $desc = metadata_exists('post', $id, 'dev_hero_description') ? mindshows_field('dev_hero_description', $id) : '';
         $desc = trim(wp_strip_all_tags((string) ($desc ?: get_post_field('post_excerpt', $id))));
         $cards[] = array(
+            'id'       => $id,
             'title'    => trim((string) (mindshows_field('dev_hero_title', $id) ?: get_the_title($id))),
             'url'      => get_permalink($id),
             'image_id' => $img_id,

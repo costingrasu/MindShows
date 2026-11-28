@@ -48,7 +48,7 @@ function journey_theme_scripts() {
   } 
   elseif (is_singular('development')) {
       wp_enqueue_style('theme-single-development', get_template_directory_uri() . '/assets/css/single-development.css', array('mindshows-style'), '2.9.1');
-      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array(), '2.9.6', true);
+      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array(), '2.9.7', true);
       wp_localize_script('development-js', 'devAjax', array(
           'url'   => admin_url('admin-ajax.php'),
           'nonce' => wp_create_nonce('dev_enrollment_nonce'),
@@ -56,17 +56,22 @@ function journey_theme_scripts() {
   }
   elseif (is_page_template('development.php')) {
       wp_enqueue_style('theme-development-page', get_template_directory_uri() . '/assets/css/development.css', array('mindshows-style'), '2.9.3');
-      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array(), '2.9.6', true);
+      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array(), '2.9.7', true);
   }
   elseif (is_page_template('page-irl-gaming.php')) {
       wp_enqueue_style('theme-development-page', get_template_directory_uri() . '/assets/css/development.css', array('mindshows-style'), '2.9.3');
-      wp_enqueue_style('theme-irl-gaming-page', get_template_directory_uri() . '/assets/css/page-irl-gaming.css', array('theme-development-page'), '1.0.0');
-      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array(), '2.9.6', true);
+      wp_enqueue_style('theme-single-development', get_template_directory_uri() . '/assets/css/single-development.css', array('mindshows-style'), '2.9.1');
+      wp_enqueue_style('theme-single-irl-gaming', get_template_directory_uri() . '/assets/css/single-irl-gaming.css', array('theme-single-development'), '1.2.0');
+      wp_enqueue_style('theme-irl-gaming-page', get_template_directory_uri() . '/assets/css/page-irl-gaming.css', array('theme-development-page', 'theme-single-irl-gaming'), '1.1.0');
+      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array(), '2.9.7', true);
+      wp_localize_script('development-js', 'irlAjax', array(
+          'url' => admin_url('admin-ajax.php'),
+      ));
   }
   elseif (is_singular('irl_gaming')) {
       wp_enqueue_style('theme-single-development', get_template_directory_uri() . '/assets/css/single-development.css', array('mindshows-style'), '2.9.1');
       wp_enqueue_style('theme-single-irl-gaming', get_template_directory_uri() . '/assets/css/single-irl-gaming.css', array('theme-single-development'), '1.2.0');
-      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array(), '2.9.6', true);
+      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array(), '2.9.7', true);
       wp_localize_script('development-js', 'irlAjax', array(
           'url' => admin_url('admin-ajax.php'),
       ));

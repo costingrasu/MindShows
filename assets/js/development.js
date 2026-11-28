@@ -11,7 +11,8 @@
         date: { msg: 'Alege data de azi sau o data din viitor.', test: function (v, el) { return v !== '' && v >= (el.getAttribute('min') || ''); } },
         location: { msg: 'Introdu locatia evenimentului.', test: function (v) { return v.trim().length >= 2; } },
         location_type: { msg: 'Alege tipul locatiei.', test: function (v) { return v !== ''; } },
-        objective: { msg: 'Alege obiectivul evenimentului.', test: function (v) { return v !== ''; } }
+        objective: { msg: 'Alege obiectivul evenimentului.', test: function (v) { return v !== ''; } },
+        game: { msg: 'Alege jocul.', test: function (v) { return v !== ''; } }
     };
 
     function msFieldValid(el) {
@@ -859,6 +860,24 @@
             });
         }
 
+        calEl.msLoad = function (payload) {
+            sessionsPayload = payload;
+            locations = payload.locations;
+            activeCity = locations[0];
+            var first = null;
+            ((payload.sessions || {})[activeCity] || []).forEach(function (s) {
+                var key = s.year * 12 + s.month;
+                if (first === null || key < first) first = key;
+            });
+            if (first === null) first = now.getFullYear() * 12 + now.getMonth();
+            currentYear = Math.floor(first / 12);
+            currentMonth = first % 12;
+            selectedDay = null;
+            pendingTime = null;
+            renderLocations();
+            renderGrid();
+        };
+
         renderLocations();
         renderGrid();
     }
@@ -1019,11 +1038,13 @@
         if (!section) return;
 
         var form = section.querySelector('.irl-bk-form');
+        if (!form) return;
+        var listing = section.hasAttribute('data-listing');
         var done = section.querySelector('.dev-in-done');
         var submitBtn = form.querySelector('.irl-bk-submit');
         var errorBox = form.querySelector('.irl-bk-error');
         var dateDisplay = form.querySelector('.dev-in-date-display');
-        var cards = section.querySelectorAll('.irl-bk-card');
+        var cards = section.querySelectorAll(listing ? '.irlpage-bk-mode' : '.irl-bk-card');
         var submitLabel = submitBtn.textContent;
         var pills = done.querySelector('.dev-in-done-pills');
         var mobile = window.matchMedia('(max-width: 1024px)');
@@ -1032,7 +1053,19 @@
         var localToday = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
         if (dateInput && localToday > (dateInput.getAttribute('min') || '')) dateInput.setAttribute('min', localToday);
 
+        var panel = section.querySelector('.irl-bk-panel');
+        var boxes = section.querySelectorAll('.irlpage-bk-box');
+        var gameSelect = form.querySelector('[name="game"]');
+        var games = {};
+        if (listing) {
+            try {
+                JSON.parse(document.getElementById('irlpage-booking-data').textContent).forEach(function (g) { games[g.id] = g; });
+            } catch (err) { }
+        }
+
         function mode() { return section.getAttribute('data-mode'); }
+
+        function homeStep(m) { return listing ? (m === 'public' ? 'games' : 'intro') : 'cards'; }
 
         function activeFields() {
             return Array.prototype.filter.call(form.querySelectorAll('[name]'), function (el) {
@@ -1055,9 +1088,19 @@
             cards.forEach(function (card) {
                 card.setAttribute('aria-pressed', card.getAttribute('data-mode') === newMode ? 'true' : 'false');
             });
+            var target = section;
+            boxes.forEach(function (box) {
+                var on = box.getAttribute('data-mode') === newMode;
+                box.setAttribute('data-active', on ? 'true' : 'false');
+                box.querySelector('.irlpage-bk-home').inert = !on;
+                if (on) {
+                    box.querySelector('.irlpage-bk-slot').appendChild(panel);
+                    target = box;
+                }
+            });
             errorBox.hidden = true;
             checkValidity();
-            if (mobile.matches) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (mobile.matches) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function showDone(isDone) {
@@ -1065,28 +1108,39 @@
             done.setAttribute('data-visible', isDone ? 'true' : 'false');
         }
 
-        function resetForm() {
-            form.reset();
-            form.querySelectorAll('[name]').forEach(function (el) { msShowFieldError(el, false); });
+        function clearDate() {
             dateDisplay.classList.remove('error');
             dateDisplay.textContent = 'Selecteaza o data din calendar';
             ['data-selected-date', 'data-selected-time', 'data-selected-iso', 'data-selected-city'].forEach(function (a) {
                 dateDisplay.removeAttribute(a);
             });
+        }
+
+        function resetForm() {
+            form.reset();
+            form.querySelectorAll('[name]').forEach(function (el) { msShowFieldError(el, false); });
+            clearDate();
             showDone(false);
         }
 
+        function resetIfDone() {
+            if (done.getAttribute('data-visible') === 'true') resetForm();
+        }
+
+        function switchMode(m) {
+            if (listing && m === mode()) return;
+            resetIfDone();
+            setState(m, listing ? homeStep(m) : (m === 'public' ? 'cal' : 'form'));
+        }
+
         cards.forEach(function (card) {
-            card.addEventListener('click', function () {
-                if (done.getAttribute('data-visible') === 'true') resetForm();
-                var m = card.getAttribute('data-mode');
-                setState(m, m === 'public' ? 'cal' : 'form');
-            });
+            card.addEventListener('click', function () { switchMode(card.getAttribute('data-mode')); });
         });
 
         section.querySelector('.irl-bk-back').addEventListener('click', function () {
             var step = section.getAttribute('data-step');
-            setState(mode(), (step === 'form' && mode() === 'public') ? 'cal' : 'cards');
+            resetIfDone();
+            setState(mode(), (step === 'form' && mode() === 'public') ? 'cal' : homeStep(mode()));
         });
 
         document.addEventListener('dev:session-selected', function (e) {
@@ -1116,7 +1170,7 @@
             var ajax = window.irlAjax || {};
             var data = new FormData();
             data.append('action', 'irl_submit_booking');
-            data.append('post_id', section.getAttribute('data-post-id'));
+            data.append('post_id', gameSelect && mode() === 'private' ? gameSelect.value : section.getAttribute('data-post-id'));
             data.append('mode', mode());
             activeFields().forEach(function (el) { data.append(el.name, el.value); });
             if (mode() === 'public') {
@@ -1156,6 +1210,127 @@
             setState(mode(), mode() === 'public' ? 'cal' : 'form');
         });
 
+        if (listing) initIrlListingBooking(section, games, gameSelect, resetIfDone, clearDate, switchMode, setState, checkValidity);
+
         checkValidity();
+    }
+
+    function initIrlListingBooking(section, games, gameSelect, resetIfDone, clearDate, switchMode, setState, checkValidity) {
+        var calWrap = section.querySelector('.irl-bk-cal-wrap');
+        var cal = section.querySelector('.dev-cal');
+
+        function loadGame(id) {
+            var g = games[id];
+            if (!g) return;
+            var count = g.sessions.locations.length;
+            section.setAttribute('data-post-id', id);
+            section.classList.toggle('irl-bk-multi-loc', count > 1);
+            calWrap.setAttribute('data-empty', count ? '0' : '1');
+            cal.inert = !count;
+            cal.setAttribute('aria-hidden', count ? 'false' : 'true');
+            if (cal.msLoad) cal.msLoad(g.sessions);
+            resetIfDone();
+            clearDate();
+            setState('public', 'cal');
+        }
+
+        section.querySelectorAll('.irlpage-bk-box').forEach(function (box) {
+            box.addEventListener('click', function () {
+                if (box.getAttribute('data-active') !== 'true') switchMode(box.getAttribute('data-mode'));
+            });
+        });
+
+        section.querySelector('.irlpage-bk-start').addEventListener('click', function () {
+            setState('private', 'form');
+        });
+
+        gameSelect.addEventListener('change', function () {
+            var g = games[gameSelect.value];
+            [['location_type', 'location_types'], ['objective', 'objectives']].forEach(function (pair) {
+                var sel = gameSelect.form.querySelector('[name="' + pair[0] + '"]');
+                if (!g || !sel) return;
+                var keep = sel.value;
+                sel.length = 1;
+                g[pair[1]].forEach(function (opt) { sel.add(new Option(opt, opt)); });
+                sel.value = g[pair[1]].indexOf(keep) !== -1 ? keep : '';
+            });
+            checkValidity();
+        });
+
+        document.querySelectorAll('a[href="#irlpage-booking"]').forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                e.preventDefault();
+                switchMode(a.classList.contains('devpage-book-btn') ? 'private' : 'public');
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        section.querySelectorAll('.irlpage-bk-box[data-active="false"] .irlpage-bk-home').forEach(function (home) { home.inert = true; });
+
+        initIrlGamesCarousel(section, loadGame);
+    }
+
+    function initIrlGamesCarousel(section, onPick) {
+        var track = section.querySelector('.irlpage-bk-track');
+        var items = Array.prototype.slice.call(track.querySelectorAll('.irlpage-bk-game'));
+        var dots = section.querySelectorAll('.irlpage-bk-dot');
+        var prev = section.querySelector('.irlpage-bk-arrow[data-dir="-1"]');
+        var next = section.querySelector('.irlpage-bk-arrow[data-dir="1"]');
+        var current = 0;
+        var lockUntil = 0;
+        var ticking = false;
+
+        function offset(i) {
+            return items[i].parentNode.getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft;
+        }
+
+        function setCurrent(i, scroll) {
+            current = Math.max(0, Math.min(items.length - 1, i));
+            items.forEach(function (b, k) { b.classList.toggle('is-current', k === current); });
+            dots.forEach(function (d, k) { d.setAttribute('aria-current', k === current ? 'true' : 'false'); });
+            if (prev) prev.disabled = current === 0;
+            if (next) next.disabled = current === items.length - 1;
+            if (scroll) {
+                lockUntil = Date.now() + 600;
+                track.scrollTo({ left: offset(current) - offset(0), behavior: 'smooth' });
+            }
+        }
+
+        items.forEach(function (btn, i) {
+            btn.addEventListener('click', function () {
+                setCurrent(i, true);
+                onPick(btn.getAttribute('data-game-id'));
+            });
+        });
+        dots.forEach(function (dot, i) {
+            dot.addEventListener('click', function () { setCurrent(i, true); });
+        });
+        if (prev) prev.addEventListener('click', function () { setCurrent(current - 1, true); });
+        if (next) next.addEventListener('click', function () { setCurrent(current + 1, true); });
+
+        new MutationObserver(function () {
+            if (section.getAttribute('data-step') !== 'games') return;
+            lockUntil = Date.now() + 100;
+            track.scrollLeft = offset(current) - offset(0);
+        }).observe(section, { attributes: true, attributeFilter: ['data-step'] });
+
+        track.addEventListener('scroll', function () {
+            if (ticking || Date.now() < lockUntil) return;
+            ticking = true;
+            requestAnimationFrame(function () {
+                ticking = false;
+                var base = offset(0);
+                var best = 0;
+                items.forEach(function (_, k) {
+                    if (Math.abs(offset(k) - base - track.scrollLeft) < Math.abs(offset(best) - base - track.scrollLeft)) best = k;
+                });
+                if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) {
+                    var left = offset(current) - base;
+                    var visible = left >= track.scrollLeft - 1 && left + items[current].offsetWidth <= track.scrollLeft + track.clientWidth + 1;
+                    best = visible ? current : items.length - 1;
+                }
+                if (best !== current) setCurrent(best, false);
+            });
+        }, { passive: true });
     }
 })();

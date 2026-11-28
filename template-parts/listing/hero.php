@@ -13,6 +13,8 @@ if (!defined('ABSPATH')) {
             <h1 class="devpage-hero-title"><?php echo esc_html($args['title']); ?></h1>
             <div class="devpage-hero-desc"><?php echo wp_kses_post($args['desc']); ?></div>
 
+            <?php if ($args['btn_href'] !== '') : ?>
             <a href="<?php echo esc_attr($args['btn_href']); ?>" class="devpage-btn devpage-hero-btn"><?php echo esc_html($args['btn_text']); ?></a>
+            <?php endif; ?>
         </div>
     </section>

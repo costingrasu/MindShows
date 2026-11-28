@@ -304,6 +304,354 @@
     }
 }
 
+.irlpage-booking {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 62px;
+    width: 100%;
+    padding: 80px 20px;
+    scroll-margin-top: 80px;
+}
+
+.irlpage-booking > .devpage-heading {
+    margin-bottom: 41px;
+}
+
+.irlpage-bk-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    width: 100%;
+}
+
+.irlpage-bk-mode {
+    flex: 0 1 225.5px;
+    height: 67px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 61px;
+    background-color: #2A2A2A;
+    font-family: 'Brother 1816 Bold', 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 25px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: #A9A9A9;
+    cursor: pointer;
+    transition: background-color .3s ease, color .3s ease;
+}
+
+.irlpage-bk-mode[aria-pressed="true"] {
+    background-color: #EC226E;
+    color: #FFFFFF;
+}
+
+.irlpage-bk-mode:focus-visible,
+.irlpage-bk-game:focus-visible,
+.irlpage-bk-dot:focus-visible,
+.irlpage-bk-arrow:focus-visible {
+    outline: 2px solid #F53893;
+    outline-offset: 3px;
+}
+
+.irlpage-bk-boxes {
+    display: flex;
+    align-items: stretch;
+    gap: 31px;
+    width: 100%;
+    max-width: 1280px;
+}
+
+.irlpage-bk-box {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: 67px;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 544px;
+    padding: 29px 20px 20px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: linear-gradient(270deg, rgba(0, 0, 0, 0) -0.08%, rgba(235, 18, 102, 0.79) 100%), #151417;
+    scroll-margin-top: 90px;
+    transition: opacity .4s ease;
+}
+
+.irlpage-bk-box[data-active="false"] {
+    opacity: 0.25;
+    cursor: pointer;
+}
+
+.irlpage-booking:is([data-step="cal"], [data-step="form"]) .irlpage-bk-box[data-active="true"] {
+    gap: 30px;
+}
+
+.irlpage-bk-symbol {
+    position: absolute;
+    top: -206px;
+    left: -241px;
+    z-index: -1;
+    width: 637px;
+    height: 698px;
+    background: url('../images/symbol-irlGaming.webp') center / contain no-repeat;
+    pointer-events: none;
+}
+
+.irlpage-bk-title {
+    margin: 0;
+    font-family: 'Brother 1816 Bold', 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 55px;
+    line-height: 0.86;
+    letter-spacing: -0.06em;
+    color: #FFFFFF;
+}
+
+.irlpage-bk-home {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.irlpage-bk-box[data-mode="private"] .irlpage-bk-text {
+    gap: 20px;
+}
+
+.irlpage-bk-text {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.irlpage-bk-sub,
+.irlpage-bk-desc {
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.irlpage-bk-sub {
+    font-size: 29px;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.irlpage-bk-box[data-mode="private"] .irlpage-bk-sub {
+    font-size: 40px;
+}
+
+.irlpage-bk-desc {
+    font-size: 20px;
+    line-height: 1.45;
+    letter-spacing: -0.005em;
+    color: #C7CAC8;
+    opacity: 0.76;
+}
+
+.irlpage-bk-carousel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.irlpage-bk-track {
+    display: flex;
+    align-items: center;
+    gap: 27px;
+    height: 268px;
+    margin: 0 -20px 0 0;
+    padding: 0 20px 0 0;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+}
+
+.irlpage-bk-track::-webkit-scrollbar {
+    display: none;
+}
+
+.irlpage-bk-track li {
+    flex: none;
+    scroll-snap-align: start;
+}
+
+.irlpage-bk-game {
+    position: relative;
+    display: block;
+    width: 148px;
+    height: 193px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 14px;
+    background-color: #161418;
+    cursor: pointer;
+}
+
+.irlpage-bk-game::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(22, 20, 24, 0) 32.69%, rgba(22, 20, 24, 0.91) 70.19%);
+}
+
+.irlpage-bk-game-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.45;
+    transition: opacity .3s ease;
+}
+
+.irlpage-bk-game-title {
+    position: absolute;
+    right: 13px;
+    bottom: 11px;
+    left: 13px;
+    z-index: 1;
+    overflow: hidden;
+    font-family: 'Brother 1816 Bold', 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 23px;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #838384;
+}
+
+.irlpage-bk-game.is-current {
+    width: 174px;
+    height: 227px;
+}
+
+.irlpage-bk-game.is-current .irlpage-bk-game-photo {
+    opacity: 1;
+}
+
+.irlpage-bk-game.is-current .irlpage-bk-game-title {
+    bottom: 10px;
+    font-size: 17px;
+    line-height: 26px;
+    color: #FFFFFF;
+}
+
+.irlpage-bk-game:focus-visible {
+    outline-offset: -2px;
+}
+
+.irlpage-bk-nav,
+.irlpage-bk-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+}
+
+.irlpage-bk-dot {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: #999999;
+    opacity: 0.5;
+    cursor: pointer;
+}
+
+.irlpage-bk-dot::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+}
+
+.irlpage-bk-dot[aria-current="true"] {
+    width: 16px;
+    height: 16px;
+    background-color: #FFFFFF;
+    opacity: 1;
+}
+
+.irlpage-bk-arrow {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.irlpage-bk-arrow::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    width: 6px;
+    height: 6px;
+    border-left: 2px solid #BDBDBD;
+    border-bottom: 2px solid #BDBDBD;
+    transform: rotate(45deg);
+}
+
+.irlpage-bk-arrow[data-dir="1"]::before {
+    left: 3px;
+    transform: rotate(-135deg);
+}
+
+.irlpage-bk-arrow:disabled {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.page-irl-gaming .irlpage-bk-start {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 12px 29px;
+    background-color: #FFFFFF;
+    color: #0A0909;
+}
+
+.irlpage-booking:is([data-step="games"], [data-step="intro"]) .irlpage-bk-slot,
+.irlpage-booking:is([data-step="cal"], [data-step="form"]) .irlpage-bk-box[data-active="true"] .irlpage-bk-home,
+.irlpage-bk-box[data-active="false"] .irlpage-bk-slot,
+.irlpage-booking .irl-bk-cal-wrap[data-empty="0"] .dev-inscriere-empty {
+    display: none;
+}
+
+.irlpage-booking:is([data-step="cal"], [data-step="form"]) .irl-bk-head {
+    display: flex;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    .irlpage-bk-box[data-active="false"]:hover {
+        opacity: 0.4;
+    }
+
+    .irlpage-bk-game:hover .irlpage-bk-game-photo {
+        opacity: 0.8;
+    }
+
+    .page-irl-gaming .irlpage-bk-start:hover {
+        background-color: transparent;
+        color: #FFFFFF;
+    }
+}
+
 @media (max-width: 1024px) {
 
     .page-irl-gaming .devpage-hero {
@@ -462,6 +810,39 @@
         padding: 12px 29px;
         font-size: 19px;
     }
+
+    .irlpage-booking {
+        padding: 69px 10px;
+        scroll-margin-top: 74px;
+    }
+
+    .irlpage-bk-mode {
+        flex-basis: 177px;
+    }
+
+    .irlpage-bk-boxes {
+        flex-direction: column;
+        max-width: 560px;
+    }
+
+    .irlpage-bk-box {
+        min-height: 554px;
+        padding: 29px 10px 20px;
+        scroll-margin-top: 84px;
+    }
+
+    .irlpage-bk-box[data-active="false"] {
+        display: none;
+    }
+
+    .irlpage-bk-desc {
+        font-size: 16px;
+    }
+
+    .irlpage-bk-track {
+        margin-right: -10px;
+        padding-right: 10px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -469,7 +850,10 @@
     .irlpage-game,
     .irlpage-game-shade::after,
     .irlpage-game-symbol,
-    .irlpage-game-loc-wrap {
+    .irlpage-game-loc-wrap,
+    .irlpage-bk-mode,
+    .irlpage-bk-box,
+    .irlpage-bk-game-photo {
         transition: none;
     }
 }
