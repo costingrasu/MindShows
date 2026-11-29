@@ -60,16 +60,46 @@ function mindshows_dev_expand_sessions($post_id) {
     return $out;
 }
 
-function mindshows_dev_has_upcoming($post_id) {
-    $today = current_time('Y-m-d');
+function mindshows_session_start($slot) {
+    $hm = preg_match('/(\d{1,2})[:.](\d{2})/', (string) $slot['time'], $m) ? sprintf('%02d:%02d', $m[1], $m[2]) : '00:00';
+    return $slot['date_start'] . ' ' . $hm;
+}
 
-    foreach (mindshows_dev_expand_sessions($post_id) as $slot) {
-        if ($slot['date_end'] >= $today) {
-            return true;
+function mindshows_session_is_open($slot) {
+    return mindshows_session_start($slot) > current_time('Y-m-d H:i');
+}
+
+function mindshows_upcoming_sessions($post_id) {
+    return array_values(array_filter(mindshows_dev_expand_sessions($post_id), 'mindshows_session_is_open'));
+}
+
+function mindshows_dev_has_upcoming($post_id) {
+    return (bool) mindshows_upcoming_sessions($post_id);
+}
+
+function mindshows_upcoming_sessions_payload($post_id, $title, $decorate = null) {
+    $payload = array('locations' => array(), 'sessions' => array());
+    foreach (mindshows_upcoming_sessions($post_id) as $slot) {
+        $item = array(
+            'year'  => (int) substr($slot['date_start'], 0, 4),
+            'month' => (int) substr($slot['date_start'], 5, 2) - 1,
+            'days'  => $slot['days'],
+            'time'  => $slot['time'],
+            'title' => $slot['title'] ?: $title,
+        );
+        $payload['sessions'][$slot['city']][] = $decorate ? call_user_func($decorate, $item, $slot) : $item;
+    }
+    $payload['locations'] = array_keys($payload['sessions']);
+    return $payload;
+}
+
+function mindshows_find_upcoming_session($post_id, $iso, $time, $city) {
+    foreach (mindshows_upcoming_sessions($post_id) as $slot) {
+        if ($slot['date_start'] === $iso && $slot['time'] === $time && $slot['city'] === $city) {
+            return $slot;
         }
     }
-
-    return false;
+    return null;
 }
 
 function mindshows_dev_format_range($slot) {
@@ -90,10 +120,9 @@ function mindshows_dev_format_range($slot) {
 function mindshows_get_development_schedule() {
     $cached = get_transient('mindshows_dev_schedule_v1');
     if (is_array($cached)) {
+        $cached['rows'] = array_values(array_filter($cached['rows'], 'mindshows_session_is_open'));
         return $cached;
     }
-
-    $today = current_time('Y-m-d');
 
     $ids = get_posts(array(
         'post_type'      => 'development',
@@ -111,11 +140,7 @@ function mindshows_get_development_schedule() {
             $quest = 'main';
         }
 
-        foreach (mindshows_dev_expand_sessions($pid) as $slot) {
-            if ($slot['date_end'] < $today) {
-                continue;
-            }
-
+        foreach (mindshows_upcoming_sessions($pid) as $slot) {
             $cities[$slot['city']] = true;
 
             $rows[] = array(

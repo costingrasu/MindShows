@@ -8,10 +8,13 @@
     position: relative;
     width: 100%;
     min-height: 100vh;
+    min-height: 100svh;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 147.5px 20px 80px;
+    justify-content: flex-end;
+    padding: 80px 20px 80px;
+    overflow: hidden;
 }
 
 .journeys-hero-bg {
@@ -40,11 +43,10 @@
     flex-direction: column;
     align-items: center;
     gap: 16px;
-    margin-top: 555px;
 }
 
 .journeys-title {
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 900;
     font-size: 67px;
     line-height: 1.1;
@@ -55,7 +57,7 @@
 }
 
 .journeys-subtitle {
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 28px;
     font-weight: 400;
     letter-spacing: -0.005em;
@@ -65,7 +67,7 @@
 }
 
 .journeys-desc {
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 500;
     font-size: 20px;
     line-height: 1.45;
@@ -90,22 +92,25 @@
     border: 1px solid #FFFFFF;
     background-color: transparent;
     border-radius: 51px;
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 500;
     color: #FFFFFF;
     text-decoration: none;
     transition: all 0.3s ease;
 }
 
-.journeys-hero-btn:hover {
-    background-color: #FFFFFF;
-    color: #201F1F;
+@media (hover: hover) and (pointer: fine) {
+    .journeys-hero-btn:hover {
+        background-color: #FFFFFF;
+        color: #201F1F;
+    }
 }
 
 .hero-fade-up {
     opacity: 0;
     transform: translateY(30px);
-    animation: fadeUpAnimation 1s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    --ms-rise: 30px;
+    animation: msRise 1s cubic-bezier(0.25, 1, 0.5, 1) forwards;
     animation-delay: 0.2s;
 }
 
@@ -133,7 +138,7 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 58px;
+    gap: clamp(32px, 4vw, 58px);
 }
 
 .journeys-about-image-wrapper {
@@ -143,7 +148,8 @@
     height: 507px;
     border-radius: 12px;
     overflow: hidden;
-    flex: none;
+    flex: 1 1 0;
+    min-width: 0;
 }
 
 .journeys-about-img {
@@ -161,11 +167,12 @@
     gap: 10px;
     width: 100%;
     max-width: 555px;
-    flex: none;
+    flex: 1 1 0;
+    min-width: 0;
 }
 
 .journeys-about-title {
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 900;
     font-size: 72px;
     line-height: 0.86;
@@ -177,7 +184,7 @@
 }
 
 .journeys-about-desc {
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 500;
     font-size: 20px;
     line-height: 1.45;
@@ -230,7 +237,7 @@
 }
 
 .journeys-list-title {
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 800;
     font-size: 110px;
     line-height: 1;
@@ -240,7 +247,7 @@
 }
 
 .journeys-list-desc {
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 500;
     font-size: 22px;
     line-height: 1.45;
@@ -329,7 +336,7 @@
 }
 
 .location-text {
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 23px;
     font-weight: 700;
     line-height: 1.45;
@@ -341,7 +348,7 @@
 }
 
 .journey-card-desc {
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 500;
     font-size: 20px;
     color: rgba(255, 255, 255, 0.55);
@@ -368,7 +375,7 @@
     border: 1px solid #FFFFFF;
     border-radius: 33px;
 
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 500;
     font-size: 20px;
     line-height: 1.45;
@@ -380,47 +387,25 @@
 .journey-card-btn {
     box-sizing: border-box;
     display: inline-flex;
-    justify-content: center;
-    align-items: center;
     padding: 12px 30px;
     min-height: 48px;
-    background: #FFFFFF;
-    border: 1px solid #FFFFFF;
-    border-radius: 51px;
-
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
-    font-weight: 500;
-    font-size: 23px;
     line-height: 1;
-    letter-spacing: -0.005em;
-    color: #0A0909;
-    text-decoration: none;
     white-space: nowrap;
     transition: all 0.3s ease;
 }
 
-.journey-card-btn:hover {
-    background-color: var(--card-color);
-    border-color: var(--card-color);
-    color: #FFF;
-}
-
-@keyframes fadeUpAnimation {
-    0% {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-
-    100% {
-        opacity: 1;
-        transform: translateY(0);
+@media (hover: hover) and (pointer: fine) {
+    .journey-card-btn:hover {
+        background-color: var(--card-color);
+        border-color: var(--card-color);
+        color: #FFF;
     }
 }
+
 
 @media (max-width: 799px) {
     .journeys-hero {
-        min-height: 80vh;
-        padding: 100px 20px 60px;
+        padding: 74px 20px 60px;
     }
 
     .journeys-title {
@@ -453,6 +438,7 @@
     .journeys-about-image-wrapper {
         max-width: 100%;
         height: 492px;
+        flex: none;
     }
 
     .journeys-about-image-wrapper::after {
@@ -469,6 +455,7 @@
     .journeys-about-content {
         align-items: center;
         gap: 0;
+        flex: none;
     }
 
     .title-desktop {

@@ -45,6 +45,14 @@ Version: 2.0
     font-display: swap;
 }
 
+.ms-hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
 .sr-only {
     position: absolute;
     width: 1px;
@@ -65,7 +73,7 @@ html,
 body {
     margin: 0;
     padding: 0;
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     background: #000;
     color: #fff;
     -webkit-tap-highlight-color: transparent;
@@ -82,6 +90,46 @@ h6 {
     font-family: 'Brother 1816 Bold', 'Outfit', sans-serif;
 }
 
+@keyframes msRise {
+    from {
+        opacity: 0;
+        transform: translateY(var(--ms-rise, 28px));
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes msFade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+html:not([data-rv]) :is(.hero-title-component, .hero-image-component, .keypoints-container, .keypoint-card, .obiective-section, .unic-section, .gallery-section, .program-section, .info-section, .oferta-section, .dispo-section, .excursii-section, .journeys-about, .journeys-list, .home-carousel-section, .home-value-section, .home-services-section, .home-development-section, .home-irlgaming-section, .home-journeys-section, .lt-hero, .lt-keynotes, .lt-about, .lt-mission, .lt-packages, .lt-discounts, .lt-booking, .home-lasertag-section) {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 .site-header {
     background: #201F1F;
     height: 80px;
@@ -96,7 +144,7 @@ h6 {
 
 .header-inner {
     width: 100%;
-    padding: 0 64px;
+    padding: 0 clamp(24px, 3.4vw, 64px);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -114,7 +162,7 @@ h6 {
 .nav-buttons-container {
     display: flex;
     align-items: center;
-    gap: 43px;
+    gap: clamp(16px, 2.2vw, 43px);
 }
 
 .nav-links {
@@ -122,7 +170,7 @@ h6 {
     list-style: none;
     margin: 0;
     padding: 0;
-    gap: 40px;
+    gap: clamp(8px, 2vw, 40px);
 }
 
 .nav-links li a {
@@ -130,7 +178,7 @@ h6 {
     flex-direction: column;
     align-items: center;
     text-decoration: none;
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 400;
     font-size: 16px;
     line-height: 145%;
@@ -142,8 +190,10 @@ h6 {
     opacity: 0.75;
 }
 
-.nav-links li a:hover {
-    opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+    .nav-links li a:hover {
+        opacity: 1;
+    }
 }
 
 .nav-links li a::after {
@@ -160,45 +210,69 @@ h6 {
     will-change: transform, opacity;
 }
 
-.nav-links li a:hover::after {
-    opacity: 1;
-    transform: scaleX(1);
+@media (hover: hover) and (pointer: fine) {
+    .nav-links li a:hover::after {
+        opacity: 1;
+        transform: scaleX(1);
+    }
 }
 
-.nav-links li a[href*="development"]:hover {
-    background: radial-gradient(45.83% 45.83% at 49.24% 100%, rgba(0, 255, 187, 0.2) 0%, rgba(0, 0, 0, 0) 100%);
-    text-shadow: 0px 0px 4px #00FFBB;
+@media (hover: hover) and (pointer: fine) {
+    .nav-links li a[href*="development"]:hover {
+        background: radial-gradient(45.83% 45.83% at 49.24% 100%, rgba(0, 255, 187, 0.2) 0%, rgba(0, 0, 0, 0) 100%);
+        text-shadow: 0px 0px 4px #00FFBB;
+    }
 }
 
 .nav-links li a[href*="development"]::after {
     background-color: #00FFBB;
 }
 
-.nav-links li a[href*="irl-gaming"]:hover {
-    background: radial-gradient(51.81% 51.83% at 49.43% 94%, rgba(245, 56, 147, 0.2) 0%, rgba(0, 0, 0, 0) 100%);
-    text-shadow: 0px 0px 4px #F53893;
+@media (hover: hover) and (pointer: fine) {
+    .nav-links li a[href*="irl-gaming"]:hover {
+        background: radial-gradient(51.81% 51.83% at 49.43% 94%, rgba(245, 56, 147, 0.2) 0%, rgba(0, 0, 0, 0) 100%);
+        text-shadow: 0px 0px 4px #F53893;
+    }
 }
 
 .nav-links li a[href*="irl-gaming"]::after {
     background-color: #F53893;
 }
 
-.nav-links li a[href*="journeys"]:hover {
-    background: radial-gradient(48% 48% at 47.73% 100%, rgba(138, 56, 245, 0.2) 0%, rgba(0, 0, 0, 0) 100%);
-    text-shadow: 0px 0px 4px #8A38F5;
+@media (hover: hover) and (pointer: fine) {
+    .nav-links li a[href*="journeys"]:hover {
+        background: radial-gradient(48% 48% at 47.73% 100%, rgba(138, 56, 245, 0.2) 0%, rgba(0, 0, 0, 0) 100%);
+        text-shadow: 0px 0px 4px #8A38F5;
+    }
 }
 
 .nav-links li a[href*="journeys"]::after {
     background-color: #8A38F5;
 }
 
-.nav-links li a[href*="lasertag"]:hover {
-    background: radial-gradient(48% 48% at 47.73% 100%, rgba(237, 27, 104, 0.2) 0%, rgba(0, 0, 0, 0) 100%);
-    text-shadow: 0px 0px 4px #ed1b68;
+@media (hover: hover) and (pointer: fine) {
+    .nav-links li a[href*="lasertag"]:hover {
+        background: radial-gradient(48% 48% at 47.73% 100%, rgba(237, 27, 104, 0.2) 0%, rgba(0, 0, 0, 0) 100%);
+        text-shadow: 0px 0px 4px #ed1b68;
+    }
 }
 
 .nav-links li a[href*="lasertag"]::after {
     background-color: #ed1b68;
+}
+
+.ms-btn {
+    justify-content: center;
+    align-items: center;
+    background: #FFFFFF;
+    border: 1px solid #FFFFFF;
+    border-radius: 51px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 500;
+    font-size: 23px;
+    letter-spacing: -0.005em;
+    color: #0A0909;
+    text-decoration: none;
 }
 
 .btn-signup {
@@ -209,7 +283,7 @@ h6 {
     height: 49px;
     border: 1px solid #FFFFFF;
     border-radius: 51px;
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 500;
     font-size: 16px;
     color: #FFFFFF;
@@ -217,9 +291,11 @@ h6 {
     transition: all 0.3s ease;
 }
 
-.btn-signup:hover {
-    background-color: #FFFFFF;
-    color: #201F1F;
+@media (hover: hover) and (pointer: fine) {
+    .btn-signup:hover {
+        background-color: #FFFFFF;
+        color: #201F1F;
+    }
 }
 
 .mobile-toggle,
@@ -233,9 +309,11 @@ h6 {
     pointer-events: none;
 }
 
-.menu-item-disabled a:hover {
-    background: none;
-    text-shadow: none;
+@media (hover: hover) and (pointer: fine) {
+    .menu-item-disabled a:hover {
+        background: none;
+        text-shadow: none;
+    }
 }
 
 .site-footer {
@@ -278,7 +356,7 @@ h6 {
 
 .footer-copyright,
 .footer-contact {
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 400;
     font-size: 13px;
     line-height: 150%;
@@ -292,9 +370,11 @@ h6 {
     transition: color 0.3s ease;
 }
 
-.footer-contact a:hover {
-    color: #FFFFFF;
-    text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+    .footer-contact a:hover {
+        color: #FFFFFF;
+        text-decoration: underline;
+    }
 }
 
 .footer-links-wrapper {
@@ -310,7 +390,7 @@ h6 {
 }
 
 .footer-column-title {
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 500;
     font-size: 13px;
     color: #FFFFFF;
@@ -332,7 +412,7 @@ h6 {
 }
 
 .footer-links-list a {
-    font-family: 'Brother 1816', 'Outfit', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 400;
     font-size: 13px;
     color: #8C8C8C;
@@ -344,15 +424,30 @@ h6 {
     max-width: 85px;
 }
 
-.footer-links-list a:hover {
-    color: #FFFFFF;
+@media (hover: hover) and (pointer: fine) {
+    .footer-links-list a:hover {
+        color: #FFFFFF;
+    }
+}
+
+@media (pointer: coarse) {
+    .footer-links-list {
+        gap: 0;
+    }
+
+    .footer-links-list a,
+    .footer-contact a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
 }
 
 .hidden-link {
     display: none;
 }
 
-@media (max-width: 1279px) {
+@media (max-width: 1024px) {
     .nav-buttons-container.desktop-only {
         display: none;
     }
@@ -391,18 +486,26 @@ h6 {
         background: none;
         border: none;
         position: absolute;
-        right: 25px;
         top: 50%;
         transform: translateY(-50%);
         z-index: 101;
         cursor: pointer;
+        width: 44px;
+        height: 44px;
+        right: 17px;
         padding: 0;
-        transition: opacity 0.3s ease;
     }
 
-    body.menu-open .mobile-toggle {
-        opacity: 0;
-        pointer-events: none;
+    .mobile-toggle svg {
+        transition: transform 0.3s ease;
+    }
+
+    body.menu-open .mobile-toggle svg {
+        transform: rotate(180deg);
+    }
+
+    body.menu-open {
+        overflow: hidden;
     }
 
     .mobile-menu-overlay {
@@ -414,6 +517,8 @@ h6 {
         left: 0;
         width: 100%;
         height: calc(100vh - 74px);
+        height: calc(100dvh - 74px);
+        overflow-y: auto;
         background-color: #201F1F;
         padding-top: 40px;
         padding-left: 25px;
@@ -446,7 +551,7 @@ h6 {
     }
 
     .mobile-nav-links li a {
-        font-family: 'Brother 1816', 'Outfit', sans-serif;
+        font-family: 'Outfit', sans-serif;
         font-weight: 500;
         font-size: 20px;
         line-height: 145%;
@@ -544,7 +649,9 @@ h6 {
         align-self: flex-start;
         opacity: 1;
     }
+}
 
+@media (max-width: 1279px) {
     .site-footer {
         height: 229px;
     }

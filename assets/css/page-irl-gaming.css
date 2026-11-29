@@ -851,16 +851,3 @@
         padding-right: 10px;
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-
-    .irlpage-game,
-    .irlpage-game-shade::after,
-    .irlpage-game-symbol,
-    .irlpage-game-loc-wrap,
-    .irlpage-bk-mode,
-    .irlpage-bk-box,
-    .irlpage-bk-game-photo {
-        transition: none;
-    }
-}

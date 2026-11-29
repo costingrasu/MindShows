@@ -5,24 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 function mindshows_get_development_page_id() {
-    static $cached_id = null;
-    if ($cached_id !== null) {
-        return $cached_id;
-    }
-
-    $pages = get_pages(array(
-        'meta_key'   => '_wp_page_template',
-        'meta_value' => 'development.php',
-        'number'     => 1,
-    ));
-
-    $cached_id = !empty($pages) ? (int) $pages[0]->ID : 0;
-    if (!$cached_id) {
-        $page = get_page_by_path('development');
-        $cached_id = $page ? (int) $page->ID : 0;
-    }
-
-    return $cached_id;
+    return mindshows_page_id_by_template('development.php', 'development');
 }
 
 function mindshows_get_tree_branch_defaults() {
@@ -104,8 +87,8 @@ function mindshows_get_development_tree($page_id = 0) {
 
     $has_acf = ($page_id && function_exists('get_field'));
 
-    $root_title = $has_acf ? get_field('devpage_tree_root_title', $page_id) : '';
-    $root_desc  = $has_acf ? get_field('devpage_tree_root_desc', $page_id) : '';
+    $root_title = $has_acf ? mindshows_field('devpage_tree_root_title', $page_id) : '';
+    $root_desc  = $has_acf ? mindshows_field('devpage_tree_root_desc', $page_id) : '';
 
     $tree = array(
         'root_title' => !empty($root_title) ? $root_title : 'TRIAL',
@@ -115,7 +98,7 @@ function mindshows_get_development_tree($page_id = 0) {
 
     $defaults = mindshows_get_tree_branch_defaults();
     foreach ($defaults as $b => $default) {
-        $branch = $has_acf ? get_field('devpage_tree_branch' . $b, $page_id) : null;
+        $branch = $has_acf ? mindshows_field('devpage_tree_branch' . $b, $page_id) : null;
         $branch = is_array($branch) ? $branch : null;
 
         $nodes = mindshows_tree_branch_nodes($branch);
@@ -144,6 +127,7 @@ function mindshows_migrate_tree_to_development_page() {
     $fp_id  = (int) get_option('page_on_front');
 
     if (!$dev_id || !$fp_id) {
+        update_option('mindshows_tree_moved_v1', 1);
         return;
     }
 
@@ -209,4 +193,4 @@ function mindshows_migrate_tree_to_development_page() {
 
     update_option('mindshows_tree_moved_v1', 1);
 }
-add_action('init', 'mindshows_migrate_tree_to_development_page');
+add_action('admin_init', 'mindshows_migrate_tree_to_development_page');

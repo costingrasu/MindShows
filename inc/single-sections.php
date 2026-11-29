@@ -8,6 +8,32 @@ function mindshows_field($name, $post_id = false) {
     return function_exists('get_field') ? get_field($name, $post_id) : null;
 }
 
+function mindshows_page_id_by_template($template, $slug) {
+    static $memo = array();
+    if (isset($memo[$template])) {
+        return $memo[$template];
+    }
+    $ids = get_transient('mindshows_template_pages');
+    $ids = is_array($ids) ? $ids : array();
+    if (!isset($ids[$template])) {
+        $pages = get_pages(array('meta_key' => '_wp_page_template', 'meta_value' => $template, 'number' => 1));
+        $id    = !empty($pages) ? (int) $pages[0]->ID : 0;
+        if (!$id) {
+            $page = get_page_by_path($slug);
+            $id   = $page ? (int) $page->ID : 0;
+        }
+        $ids[$template] = $id;
+        set_transient('mindshows_template_pages', $ids, DAY_IN_SECONDS);
+    }
+    return $memo[$template] = $ids[$template];
+}
+
+function mindshows_flush_template_pages() {
+    delete_transient('mindshows_template_pages');
+}
+add_action('save_post_page', 'mindshows_flush_template_pages');
+add_action('delete_post', 'mindshows_flush_template_pages');
+
 function mindshows_acf_image_url($image, $fallback = '') {
     $url = '';
     if (is_array($image)) {
@@ -42,15 +68,15 @@ function mindshows_single_sections_data($post_id, $type = 'development') {
     );
 
     $hero = array(
-        'title'    => get_field('dev_hero_title', $post_id) ?: get_the_title($post_id),
-        'badge'    => $is_irl ? '' : (get_field('dev_hero_subtitle', $post_id) ?: 'Empty subtitle'),
-        'desc'     => get_field('dev_hero_description', $post_id) ?: $lorem,
-        'btn_text' => get_field('dev_hero_button_text', $post_id) ?: 'Inscriere',
+        'title'    => mindshows_field('dev_hero_title', $post_id) ?: get_the_title($post_id),
+        'badge'    => $is_irl ? '' : (mindshows_field('dev_hero_subtitle', $post_id) ?: 'Empty subtitle'),
+        'desc'     => mindshows_field('dev_hero_description', $post_id) ?: $lorem,
+        'btn_text' => mindshows_field('dev_hero_button_text', $post_id) ?: 'Inscriere',
         'btn_href' => $variant['btn_href'],
         'bg'       => ($is_irl && function_exists('mindshows_irl_hero_url')) ? mindshows_irl_hero_url($post_id) : '',
     );
 
-    $raw_images = get_field('dev_galerie_images', $post_id);
+    $raw_images = mindshows_field('dev_galerie_images', $post_id);
     if (empty($raw_images) || !is_array($raw_images)) {
         $raw_images = array();
         foreach ($variant['galerie_images'] as $i => $file) {
@@ -65,14 +91,14 @@ function mindshows_single_sections_data($post_id, $type = 'development') {
         );
     }
     $galerie = array(
-        'title'  => get_field('dev_galerie_title', $post_id) ?: $variant['galerie_title'],
-        'desc'   => get_field('dev_galerie_description', $post_id) ?: $lorem,
+        'title'  => mindshows_field('dev_galerie_title', $post_id) ?: $variant['galerie_title'],
+        'desc'   => mindshows_field('dev_galerie_description', $post_id) ?: $lorem,
         'images' => $images,
     );
 
     $about = array();
     foreach (array(1, 2) as $n) {
-        $row = get_field("dev_about_{$n}", $post_id);
+        $row = mindshows_field("dev_about_{$n}", $post_id);
         $about[] = array(
             'title' => !empty($row['title']) ? $row['title'] : 'Concept',
             'desc'  => !empty($row['description']) ? $row['description'] : $lorem,
@@ -80,12 +106,12 @@ function mindshows_single_sections_data($post_id, $type = 'development') {
         );
     }
 
-    $pt_items = get_field('dev_pt_items', $post_id);
+    $pt_items = mindshows_field('dev_pt_items', $post_id);
     if (empty($pt_items) || !is_array($pt_items)) {
         $pt_items = array_fill(0, 4, 'Lorem ipsum dolor sit amet, consectetur adipiscing elit');
     }
     $pentru_tine = array(
-        'title' => get_field('dev_pt_title', $post_id) ?: $variant['pt_title'],
+        'title' => mindshows_field('dev_pt_title', $post_id) ?: $variant['pt_title'],
         'items' => array_map(function ($item) {
             return is_array($item) ? $item['item_text'] : $item;
         }, $pt_items),
@@ -93,7 +119,7 @@ function mindshows_single_sections_data($post_id, $type = 'development') {
 
     $detalii = array();
     foreach (array(1, 2, 3) as $n) {
-        $dt = get_field("dev_detaliu_{$n}", $post_id);
+        $dt = mindshows_field("dev_detaliu_{$n}", $post_id);
         $detalii[] = array(
             'title' => !empty($dt['title']) ? $dt['title'] : 'Empty',
             'val'   => !empty($dt['value']) ? $dt['value'] : 'Empty',

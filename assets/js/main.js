@@ -6,208 +6,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!toggleBtn || !overlay) return;
 
-    const toggleMenu = () => {
-      const isExpanded = toggleBtn.getAttribute("aria-expanded") === "true";
-      toggleBtn.setAttribute("aria-expanded", !isExpanded);
-      overlay.classList.toggle("active");
-      body.classList.toggle("menu-open");
+    const setOpen = (open) => {
+      toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      toggleBtn.setAttribute("aria-label", open ? "Închide meniul" : "Deschide meniul");
+      overlay.classList.toggle("active", open);
+      body.classList.toggle("menu-open", open);
     };
 
-    toggleBtn.addEventListener("click", toggleMenu);
+    toggleBtn.addEventListener("click", () => setOpen(toggleBtn.getAttribute("aria-expanded") !== "true"));
 
     overlay.addEventListener("click", (e) => {
-      if (e.target === overlay || e.target.tagName === "A") {
-        overlay.classList.remove("active");
-        body.classList.remove("menu-open");
-        toggleBtn.setAttribute("aria-expanded", "false");
+      if (e.target === overlay || e.target.closest("a")) setOpen(false);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && overlay.classList.contains("active")) {
+        setOpen(false);
+        toggleBtn.focus();
       }
+    });
+
+    window.matchMedia("(min-width: 1025px)").addEventListener("change", (e) => {
+      if (e.matches) setOpen(false);
     });
   };
 
   const initGalleryCarousel = () => {
-    const track = document.querySelector(".gallery-track");
-    if (!track) return;
-
-    const slides = Array.from(document.querySelectorAll(".gallery-slide"));
-    const dots = Array.from(document.querySelectorAll(".gallery-dot"));
-    const prevBtn = document.querySelector(".gallery-controls .prev-btn");
-    const nextBtn = document.querySelector(".gallery-controls .next-btn");
-
-    if (slides.length === 0) return;
-
-    let currentIndex = 0;
-    let autoPlayInterval;
-
-    const updateGallery = () => {
-      slides.forEach((slide, index) => {
-        slide.className = "gallery-slide";
-        if (dots[index]) dots[index].classList.remove("active");
-      });
-
-      slides[currentIndex].classList.add("active");
-      if (dots[currentIndex]) dots[currentIndex].classList.add("active");
-
-      const prevIndex = (currentIndex - 1 + slides.length) % slides.length;
-      const nextIndex = (currentIndex + 1) % slides.length;
-      const prev2Index = (currentIndex - 2 + slides.length) % slides.length;
-      const next2Index = (currentIndex + 2) % slides.length;
-
-      if (slides.length > 1) {
-        slides[prevIndex].classList.add("prev");
-        slides[nextIndex].classList.add("next");
-      }
-      if (slides.length > 3) {
-        slides[prev2Index].classList.add("prev-2");
-        slides[next2Index].classList.add("next-2");
-      }
-    };
-
-    const nextSlide = () => {
-      currentIndex = (currentIndex + 1) % slides.length;
-      updateGallery();
-    };
-
-    const prevSlide = () => {
-      currentIndex = (currentIndex - 1 + slides.length) % slides.length;
-      updateGallery();
-    };
-
-    const startAutoPlay = () => {
-      autoPlayInterval = setInterval(nextSlide, 3000);
-    };
-
-    const resetAutoPlay = () => {
-      clearInterval(autoPlayInterval);
-      startAutoPlay();
-    };
-
-    if (nextBtn)
-      nextBtn.addEventListener("click", () => {
-        nextSlide();
-        resetAutoPlay();
-      });
-    if (prevBtn)
-      prevBtn.addEventListener("click", () => {
-        prevSlide();
-        resetAutoPlay();
-      });
-
-    dots.forEach((dot, index) => {
-      dot.addEventListener("click", () => {
-        currentIndex = index;
-        updateGallery();
-        resetAutoPlay();
-      });
-    });
-
-    slides.forEach((slide, index) => {
-      slide.addEventListener("click", () => {
-        if (
-          slide.classList.contains("prev") ||
-          slide.classList.contains("next")
-        ) {
-          currentIndex = index;
-          updateGallery();
-          resetAutoPlay();
-        }
-      });
-    });
-
-    updateGallery();
-    startAutoPlay();
+    const root = document.querySelector(".gallery-carousel-wrapper");
+    if (root) window.MS.carousel(root, { slide: ".gallery-slide", dot: ".gallery-dot", prev: ".prev-btn", next: ".next-btn", interval: 3000 });
   };
 
   const initProgramCarousel = () => {
-    const track = document.querySelector(".program-track");
-    if (!track) return;
-
-    const slides = Array.from(document.querySelectorAll(".program-slide"));
-    const dots = Array.from(document.querySelectorAll(".program-dot"));
-    const prevBtn = document.querySelector(".program-controls .prev-btn");
-    const nextBtn = document.querySelector(".program-controls .next-btn");
-
-    if (slides.length === 0) return;
-
-    let currentIndex = 0;
-    let autoPlayInterval;
-
-    const updateGallery = () => {
-      slides.forEach((slide, index) => {
-        slide.className = "program-slide";
-        if (dots[index]) dots[index].classList.remove("active");
-      });
-
-      slides[currentIndex].classList.add("active");
-      if (dots[currentIndex]) dots[currentIndex].classList.add("active");
-
-      const prevIndex = (currentIndex - 1 + slides.length) % slides.length;
-      const nextIndex = (currentIndex + 1) % slides.length;
-      const prev2Index = (currentIndex - 2 + slides.length) % slides.length;
-      const next2Index = (currentIndex + 2) % slides.length;
-
-      if (slides.length > 1) {
-        slides[prevIndex].classList.add("prev");
-        slides[nextIndex].classList.add("next");
-      }
-      if (slides.length > 3) {
-        slides[prev2Index].classList.add("prev-2");
-        slides[next2Index].classList.add("next-2");
-      }
-    };
-
-    const nextSlide = () => {
-      currentIndex = (currentIndex + 1) % slides.length;
-      updateGallery();
-    };
-
-    const prevSlide = () => {
-      currentIndex = (currentIndex - 1 + slides.length) % slides.length;
-      updateGallery();
-    };
-
-    const startAutoPlay = () => {
-      autoPlayInterval = setInterval(nextSlide, 3000);
-    };
-
-    const resetAutoPlay = () => {
-      clearInterval(autoPlayInterval);
-      startAutoPlay();
-    };
-
-    if (nextBtn)
-      nextBtn.addEventListener("click", () => {
-        nextSlide();
-        resetAutoPlay();
-      });
-    if (prevBtn)
-      prevBtn.addEventListener("click", () => {
-        prevSlide();
-        resetAutoPlay();
-      });
-
-    dots.forEach((dot, index) => {
-      dot.addEventListener("click", () => {
-        currentIndex = index;
-        updateGallery();
-        resetAutoPlay();
-      });
-    });
-
-    slides.forEach((slide, index) => {
-      slide.addEventListener("click", () => {
-        if (
-          slide.classList.contains("prev") ||
-          slide.classList.contains("next")
-        ) {
-          currentIndex = index;
-          updateGallery();
-          resetAutoPlay();
-        }
-      });
-    });
-
-    updateGallery();
-    startAutoPlay();
+    const root = document.querySelector(".program-carousel-wrapper");
+    if (root) window.MS.carousel(root, { slide: ".program-slide", dot: ".program-dot", prev: ".prev-btn", next: ".next-btn", interval: 3000 });
   };
 
   const initMobileJourneyCards = () => {
@@ -239,57 +70,69 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const initScrollAnimations = () => {
     const animatedElements = document.querySelectorAll(
-      ".hero-title-component, .hero-image-component, .keypoints-container, .keypoint-card, .obiective-section, .unic-section, .gallery-section, .program-section, .info-section, .oferta-section, .dispo-section, .excursii-section, .journeys-about, .journeys-list, .home-carousel-section, .home-value-section, .home-services-section, .home-development-section, .home-irlgaming-section, .home-journeys-section, .home-team-section, .lt-hero, .lt-keynotes, .lt-about, .lt-mission, .lt-packages, .lt-discounts, .lt-booking, .home-lasertag-section",
+      ".hero-title-component, .hero-image-component, .keypoints-container, .keypoint-card, .obiective-section, .unic-section, .gallery-section, .program-section, .info-section, .oferta-section, .dispo-section, .excursii-section, .journeys-about, .journeys-list, .home-carousel-section, .home-value-section, .home-services-section, .home-development-section, .home-irlgaming-section, .home-journeys-section, .lt-hero, .lt-keynotes, .lt-about, .lt-mission, .lt-packages, .lt-discounts, .lt-booking, .home-lasertag-section",
     );
-
     if (animatedElements.length === 0) return;
 
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("in-view");
-            } else {
-              entry.target.classList.remove("in-view");
-            }
-          });
-        },
-        { root: null, threshold: 0.1, rootMargin: "0px" },
-      );
-
-      animatedElements.forEach((el) => observer.observe(el));
-    } else {
+    if (!("IntersectionObserver" in window)) {
       animatedElements.forEach((el) => el.classList.add("in-view"));
+      return;
     }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+          entry.target.classList.add("in-view");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { root: null, threshold: 0.1 });
+    animatedElements.forEach((el) => observer.observe(el));
   };
 
   const initHoverAccordions = (selector) => {
-    const cards = document.querySelectorAll(selector);
-    cards.forEach((card) => {
-      card.addEventListener("click", () => card.classList.toggle("expanded"));
+    document.querySelectorAll(selector).forEach((card) => {
+      card.setAttribute("aria-expanded", "false");
+      window.MS.pressable(card, () => {
+        card.setAttribute("aria-expanded", card.classList.toggle("expanded") ? "true" : "false");
+      });
     });
   };
 
   const initTabs = () => {
-    const tabPills = document.querySelectorAll(".tab-pill");
+    const tabPills = Array.from(document.querySelectorAll(".tab-pill"));
     if (tabPills.length === 0) return;
+    const list = tabPills[0].parentElement;
+    list.setAttribute("role", "tablist");
 
-    tabPills.forEach((pill) => {
-      pill.addEventListener("click", () => {
-        tabPills.forEach((p) => p.classList.remove("active"));
-        pill.classList.add("active");
+    const select = (pill, focus) => {
+      tabPills.forEach((p) => {
+        const on = p === pill;
+        p.classList.toggle("active", on);
+        p.setAttribute("aria-selected", on ? "true" : "false");
+        p.setAttribute("tabindex", on ? "0" : "-1");
+        const panel = document.getElementById(p.getAttribute("data-target"));
+        if (panel) panel.classList.toggle("active", on);
+      });
+      if (focus) pill.focus();
+    };
 
-        const contents = document.querySelectorAll(".bucuram-content-state");
-        contents.forEach((c) => c.classList.remove("active"));
-
-        const targetId = pill.getAttribute("data-target");
-        const targetContent = document.getElementById(targetId);
-        if (targetContent) {
-          targetContent.classList.add("active");
-        }
+    tabPills.forEach((pill, i) => {
+      const panel = document.getElementById(pill.getAttribute("data-target"));
+      pill.setAttribute("role", "tab");
+      if (panel) {
+        if (!pill.id) pill.id = panel.id + "-tab";
+        pill.setAttribute("aria-controls", panel.id);
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", pill.id);
+      }
+      pill.addEventListener("click", () => select(pill, false));
+      pill.addEventListener("keydown", (e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (step) { e.preventDefault(); select(tabPills[(i + step + tabPills.length) % tabPills.length], true); }
+        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(pill, false); }
       });
     });
+    select(tabPills.find((p) => p.classList.contains("active")) || tabPills[0], false);
   };
 
   const initFormAndPackages = () => {
@@ -297,123 +140,45 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (pills.length > 0) {
       pills.forEach((pill) => {
-        pill.addEventListener("click", () => {
-          pills.forEach((p) => p.classList.remove("active"));
-
-          const targetId = pill.getAttribute("data-target");
-          const cards = document.querySelectorAll(".package-info-card");
-          cards.forEach((c) => c.classList.remove("active"));
-
-          const targetCard = document.getElementById(targetId);
+        pill.setAttribute("aria-pressed", pill.classList.contains("active") ? "true" : "false");
+        window.MS.pressable(pill, () => {
+          pills.forEach((p) => { p.classList.remove("active"); p.setAttribute("aria-pressed", "false"); });
+          document.querySelectorAll(".package-info-card").forEach((c) => c.classList.remove("active"));
+          const targetCard = document.getElementById(pill.getAttribute("data-target"));
           if (targetCard) targetCard.classList.add("active");
-
           pill.classList.add("active");
+          pill.setAttribute("aria-pressed", "true");
         });
       });
     }
 
-    const packageDataEl = document.getElementById("acf-package-data");
-    const uiPackageSelect = document.getElementById("ui-package-select");
-    const hiddenPackageInput = document.getElementById("selected-package");
-
-    if (packageDataEl && uiPackageSelect && hiddenPackageInput) {
-      const packagesList = JSON.parse(
-        packageDataEl.getAttribute("data-packages") || "[]",
-      );
-
-      packagesList.forEach((pkgText) => {
+    const fillSelect = (dataEl, attr, selectId, inputId) => {
+      const scope = dataEl.parentElement;
+      const select = scope.querySelector("#" + selectId);
+      const input = scope.querySelector("#" + inputId);
+      if (!select || !input) return;
+      let items = [];
+      try { items = JSON.parse(dataEl.getAttribute(attr) || "[]"); } catch (e) { items = []; }
+      items.forEach((text) => {
         const opt = document.createElement("option");
-        opt.value = pkgText;
-        opt.textContent = pkgText;
-        uiPackageSelect.appendChild(opt);
+        opt.value = text;
+        opt.textContent = text;
+        select.appendChild(opt);
       });
+      select.addEventListener("change", (e) => { input.value = e.target.value; });
+    };
 
-      uiPackageSelect.addEventListener("change", (e) => {
-        hiddenPackageInput.value = e.target.value;
-      });
-    }
+    document.querySelectorAll(".acf-package-data").forEach((el) => fillSelect(el, "data-packages", "ui-package-select", "selected-package"));
+    document.querySelectorAll(".acf-camp-series-data").forEach((el) => fillSelect(el, "data-series", "ui-camp-series", "cf7-camp-series"));
 
-    const seriesDataEl = document.getElementById("acf-camp-series-data");
-    const uiSelect = document.getElementById("ui-camp-series");
-    const cf7Input = document.getElementById("cf7-camp-series");
-
-    if (seriesDataEl && uiSelect && cf7Input) {
-      const series = JSON.parse(
-        seriesDataEl.getAttribute("data-series") || "[]",
-      );
-
-      series.forEach((serieText) => {
-        const opt = document.createElement("option");
-        opt.value = serieText;
-        opt.textContent = serieText;
-        uiSelect.appendChild(opt);
-      });
-
-      uiSelect.addEventListener("change", (e) => {
-        cf7Input.value = e.target.value;
-      });
-    }
-
-    document.addEventListener(
-      "wpcf7mailsent",
-      () => {
-        if (uiPackageSelect) {
-          uiPackageSelect.value = "";
-        }
-        if (uiSelect) {
-          uiSelect.value = "";
-        }
-      },
-      false,
-    );
+    document.addEventListener("wpcf7mailsent", (e) => {
+      e.target.querySelectorAll("#ui-package-select, #ui-camp-series").forEach((el) => { el.value = ""; });
+    });
   };
 
   const initHomeCarousel = () => {
-    const slides = Array.from(document.querySelectorAll(".home-carousel-slide"));
-    if (slides.length === 0) return;
-
-    const nextBtn = document.querySelector(".home-carousel-nav-next");
-    let currentIndex = 0;
-    let autoPlayInterval;
-
-    const updateHomeCarousel = () => {
-      slides.forEach((slide) => {
-        slide.classList.remove("active", "prev", "next");
-      });
-
-      slides[currentIndex].classList.add("active");
-
-      if (slides.length > 1) {
-        const prevIndex = (currentIndex - 1 + slides.length) % slides.length;
-        const nextIndex = (currentIndex + 1) % slides.length;
-        slides[prevIndex].classList.add("prev");
-        slides[nextIndex].classList.add("next");
-      }
-    };
-
-    const nextSlide = () => {
-      currentIndex = (currentIndex + 1) % slides.length;
-      updateHomeCarousel();
-    };
-
-    const startAutoPlay = () => {
-      autoPlayInterval = setInterval(nextSlide, 3500);
-    };
-
-    const resetAutoPlay = () => {
-      clearInterval(autoPlayInterval);
-      startAutoPlay();
-    };
-
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        nextSlide();
-        resetAutoPlay();
-      });
-    }
-
-    updateHomeCarousel();
-    startAutoPlay();
+    const root = document.querySelector(".home-carousel-section");
+    if (root) window.MS.carousel(root, { slide: ".home-carousel-slide", next: ".home-carousel-nav-next", interval: 3500, clickSides: false });
   };
 
   const initMobileServices = () => {
@@ -471,6 +236,12 @@ document.addEventListener("DOMContentLoaded", () => {
       loadingSlots: false,
     };
 
+    const MIN_PLAYERS = parseInt(ltAjax.minPlayers, 10) || 4;
+    const MAX_PLAYERS = parseInt(ltAjax.maxPlayers, 10) || 14;
+    const datesFor = (rounds) => ltState.checkedDates[rounds] || (ltState.checkedDates[rounds] = {});
+    const contactInputs = ["lt-name", "lt-phone", "lt-email", "lt-city"].map((id) => document.getElementById(id)).filter(Boolean);
+    const contactValid = () => contactInputs.every(window.MS.fieldValid);
+
     const stageBuild = document.getElementById("lt-stage-build");
     const ROUND_MINUTES = stageBuild ? parseInt(stageBuild.dataset.slotDuration, 10) || 30 : 30;
 
@@ -519,19 +290,27 @@ document.addEventListener("DOMContentLoaded", () => {
       return `${days[dt.getDay()]}, ${String(d).padStart(2, "0")} ${monthNames[m - 1]} ${y}`;
     };
 
+    const keepFocus = (container, attr, render) => {
+      const active = document.activeElement;
+      const key = active && container.contains(active) ? active.getAttribute(attr) : null;
+      render();
+      const again = key && container.querySelector(`[${attr}="${key}"]`);
+      if (again) again.focus();
+    };
+
     const renderPackageChoices = () => {
       const container = document.getElementById("lt-pkg-choices");
       if (!container) return;
-      container.innerHTML = packages.map(p => {
+      keepFocus(container, "data-rounds", () => { container.innerHTML = packages.map(p => {
         const active = ltState.selectedRounds === p.n;
         return `
-          <div class="lt-pkg-choice ${active ? "lt-pkg-choice-active" : ""}" data-rounds="${p.n}">
+          <button type="button" class="lt-pkg-choice ${active ? "lt-pkg-choice-active" : ""}" data-rounds="${p.n}" aria-pressed="${active}">
             <span class="lt-pkg-choice-title">${p.name}</span>
             <span class="lt-pkg-choice-dur">${p.dur}</span>
             <span class="lt-pkg-choice-price">${p.price} LEI / player</span>
-          </div>
+          </button>
         `;
-      }).join("");
+      }).join(""); });
     };
 
     const renderCalendar = () => {
@@ -541,6 +320,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!gridContainer || !monthLabel) return;
 
       monthLabel.textContent = `${monthNames[ltState.viewMonth]} ${ltState.viewYear}`;
+      const prevBtn = document.getElementById("lt-prev-month");
+      if (prevBtn) {
+        const now = new Date();
+        prevBtn.disabled = ltState.viewYear < now.getFullYear() || (ltState.viewYear === now.getFullYear() && ltState.viewMonth <= now.getMonth());
+      }
 
       if (dateLock) {
         dateLock.style.display = ltState.selectedRounds ? "none" : "flex";
@@ -574,7 +358,7 @@ document.addEventListener("DOMContentLoaded", () => {
           statusClass = "lt-cal-selected";
           clickAttr = `data-date="${dateKey}"`;
         } else {
-          const cache = ltState.checkedDates[dateKey];
+          const cache = datesFor(ltState.selectedRounds)[dateKey];
           if (cache && (cache.closed || cache.slots.length === 0)) {
             statusClass = "lt-cal-unavail";
           } else {
@@ -583,10 +367,12 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
-        html += `<div class="lt-cal-cell ${statusClass}" ${clickAttr}>${d}</div>`;
+        html += clickAttr
+          ? `<button type="button" class="lt-cal-cell ${statusClass}" ${clickAttr} aria-label="${fmtLong(dateKey)}" aria-pressed="${dateKey === ltState.selectedDate}">${d}</button>`
+          : `<div class="lt-cal-cell ${statusClass}" aria-hidden="true">${d}</div>`;
       }
 
-      gridContainer.innerHTML = html;
+      keepFocus(gridContainer, "data-date", () => { gridContainer.innerHTML = html; });
     };
 
     const fetchSlots = () => {
@@ -595,11 +381,12 @@ document.addEventListener("DOMContentLoaded", () => {
       ltState.loadingSlots = true;
       renderSlots();
 
+      const reqDate = ltState.selectedDate;
+      const reqRounds = ltState.selectedRounds;
       const fd = new FormData();
       fd.append("action", "lt_get_slots");
-      fd.append("nonce", ltAjax.nonce);
-      fd.append("date", ltState.selectedDate);
-      fd.append("rounds", ltState.selectedRounds);
+      fd.append("date", reqDate);
+      fd.append("rounds", reqRounds);
 
       fetch(ltAjax.url, {
         method: "POST",
@@ -607,13 +394,14 @@ document.addEventListener("DOMContentLoaded", () => {
       })
         .then(r => r.json())
         .then(data => {
-          ltState.loadingSlots = false;
-          ltState.slots = data.slots || [];
-
-          ltState.checkedDates[ltState.selectedDate] = {
+          datesFor(reqRounds)[reqDate] = {
             slots: data.slots || [],
             closed: data.closed || false
           };
+          if (reqDate !== ltState.selectedDate || reqRounds !== ltState.selectedRounds) return;
+
+          ltState.loadingSlots = false;
+          ltState.slots = data.slots || [];
 
           if (ltState.selectedSlot && !ltState.slots.includes(ltState.selectedSlot)) {
             ltState.selectedSlot = null;
@@ -632,9 +420,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const fetchMonthAvailability = () => {
       if (!ltState.selectedRounds) return;
 
+      const reqRounds = ltState.selectedRounds;
       const fd = new FormData();
       fd.append("action", "lt_get_month_availability");
-      fd.append("nonce", ltAjax.nonce);
       fd.append("year", ltState.viewYear);
       fd.append("month", ltState.viewMonth + 1);
       fd.append("rounds", ltState.selectedRounds);
@@ -645,8 +433,8 @@ document.addEventListener("DOMContentLoaded", () => {
       })
         .then(r => r.json())
         .then(data => {
-          Object.assign(ltState.checkedDates, data);
-          renderCalendar();
+          Object.assign(datesFor(reqRounds), data);
+          if (reqRounds === ltState.selectedRounds) renderCalendar();
         })
         .catch(err => {
           console.error("Error fetching month availability:", err);
@@ -688,7 +476,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      container.innerHTML = `
+      keepFocus(container, "data-slot", () => { container.innerHTML = `
         <div class="lt-slots-date-label">${fmtLong(ltState.selectedDate)}</div>
         <div class="lt-slots-grid">
           ${slots.map(t => {
@@ -696,14 +484,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const end = addMinutes(t, ltState.selectedRounds * ROUND_MINUTES);
         const range = `${t} – ${end}`;
         return `
-              <div class="lt-slot-chip ${selected ? "lt-slot-selected" : ""}" data-slot="${t}">
+              <button type="button" class="lt-slot-chip ${selected ? "lt-slot-selected" : ""}" data-slot="${t}" aria-pressed="${selected}" aria-label="${range}">
                 <span class="lt-slot-time">${t}</span>
                 <span class="lt-slot-range">${range}</span>
-              </div>
+              </button>
             `;
       }).join("")}
         </div>
-      `;
+      `; });
     };
 
     const renderReview = () => {
@@ -756,14 +544,12 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
     };
 
-    const updateUI = () => {
-      renderPackageChoices();
-      renderCalendar();
-      renderSlots();
+    const ltCanReview = () => !!(contactValid() && ltState.selectedRounds && ltState.selectedDate && ltState.selectedSlot && ltState.termsChecked1 && ltState.termsChecked2);
 
+    const updateReviewState = () => {
       const reviewBtn = document.getElementById("lt-review-btn");
       const formStatus = document.getElementById("lt-form-status");
-      const canReview = !!(ltState.name && ltState.email && ltState.phone && ltState.selectedRounds && ltState.selectedDate && ltState.selectedSlot && ltState.termsChecked1 && ltState.termsChecked2);
+      const canReview = ltCanReview();
 
       if (reviewBtn) {
         reviewBtn.disabled = !canReview;
@@ -779,6 +565,13 @@ document.addEventListener("DOMContentLoaded", () => {
           formStatus.classList.remove("lt-status-ready");
         }
       }
+    };
+
+    const updateUI = () => {
+      renderPackageChoices();
+      renderCalendar();
+      renderSlots();
+      updateReviewState();
 
       const stageBuild = document.getElementById("lt-stage-build");
       const stageReview = document.getElementById("lt-stage-review");
@@ -913,6 +706,17 @@ document.addEventListener("DOMContentLoaded", () => {
         if (dateSummary) dateSummary.style.display = "none";
         if (timeSummary) timeSummary.style.display = "none";
       }
+
+      if (ltState.focusAfter) {
+        const active = document.activeElement;
+        const target = document.getElementById(ltState.focusAfter);
+        if ((!active || active === document.body || !active.offsetParent) && target && target.offsetParent) {
+          target.focus();
+          ltState.focusAfter = null;
+        } else if (active && active.offsetParent && active !== document.body) {
+          ltState.focusAfter = null;
+        }
+      }
     };
 
     const submitBooking = () => {
@@ -929,7 +733,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const fd = new FormData();
       fd.append("action", "lt_submit_booking");
-      fd.append("nonce", ltAjax.nonce);
+      fd.append("terms", ltState.termsChecked1 && ltState.termsChecked2 ? "1" : "0");
+      fd.append("website", (document.getElementById("lt-website") || {}).value || "");
       fd.append("name", ltState.name);
       fd.append("email", ltState.email);
       fd.append("phone", ltState.phone);
@@ -1009,6 +814,7 @@ document.addEventListener("DOMContentLoaded", () => {
           ltState.selectedDate = null;
           ltState.selectedSlot = null;
           ltState.mobileStep = 2;
+          ltState.focusAfter = "lt-pkg-summary";
           fetchMonthAvailability();
           updateUI();
         }
@@ -1024,8 +830,10 @@ document.addEventListener("DOMContentLoaded", () => {
           ltState.selectedDate = date;
           ltState.selectedSlot = null;
           ltState.mobileStep = 3;
-          if (ltState.checkedDates[date]) {
-            ltState.slots = ltState.checkedDates[date].slots || [];
+          ltState.focusAfter = "lt-date-summary";
+          const cached = datesFor(ltState.selectedRounds)[date];
+          if (cached) {
+            ltState.slots = cached.slots || [];
             updateUI();
           } else {
             fetchSlots();
@@ -1042,6 +850,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const slot = chip.getAttribute("data-slot");
           ltState.selectedSlot = slot;
           ltState.mobileStep = 4;
+          ltState.focusAfter = "lt-time-summary";
           updateUI();
         }
       });
@@ -1058,10 +867,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const cityInput = document.getElementById("lt-city");
     const gamemodeSelect = document.getElementById("lt-gamemode");
 
-    if (nameInput) nameInput.addEventListener("input", (e) => { ltState.name = e.target.value; updateUI(); });
-    if (phoneInput) phoneInput.addEventListener("input", (e) => { ltState.phone = e.target.value; updateUI(); });
-    if (emailInput) emailInput.addEventListener("input", (e) => { ltState.email = e.target.value; updateUI(); });
-    if (cityInput) cityInput.addEventListener("input", (e) => { ltState.city = e.target.value; updateUI(); });
+    if (nameInput) nameInput.addEventListener("input", (e) => { ltState.name = e.target.value; });
+    if (phoneInput) phoneInput.addEventListener("input", (e) => { ltState.phone = e.target.value; });
+    if (emailInput) emailInput.addEventListener("input", (e) => { ltState.email = e.target.value; });
+    if (cityInput) cityInput.addEventListener("input", (e) => { ltState.city = e.target.value; });
+    window.MS.bindValidation(contactInputs, updateReviewState);
     if (gamemodeSelect) gamemodeSelect.addEventListener("change", (e) => { ltState.gameMode = e.target.value; updateUI(); });
 
     const termsCheckbox1 = document.getElementById("lt-terms-1");
@@ -1086,12 +896,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const playersInput = document.getElementById("lt-players");
 
     if (decPlayersBtn) decPlayersBtn.addEventListener("click", () => {
-      ltState.players = Math.max(4, ltState.players - 1);
+      ltState.players = Math.max(MIN_PLAYERS, ltState.players - 1);
       if (playersInput) playersInput.value = ltState.players;
       updateUI();
     });
     if (incPlayersBtn) incPlayersBtn.addEventListener("click", () => {
-      ltState.players = Math.min(14, ltState.players + 1);
+      ltState.players = Math.min(MAX_PLAYERS, ltState.players + 1);
       if (playersInput) playersInput.value = ltState.players;
       updateUI();
     });
@@ -1099,8 +909,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (playersInput) {
       playersInput.addEventListener("change", (e) => {
         let val = parseInt(e.target.value, 10);
-        if (isNaN(val) || val < 4) val = 4;
-        if (val > 14) val = 14;
+        if (isNaN(val) || val < MIN_PLAYERS) val = MIN_PLAYERS;
+        if (val > MAX_PLAYERS) val = MAX_PLAYERS;
         ltState.players = val;
         playersInput.value = val;
         updateUI();
@@ -1108,7 +918,7 @@ document.addEventListener("DOMContentLoaded", () => {
       playersInput.addEventListener("input", (e) => {
         let val = parseInt(e.target.value, 10);
         if (!isNaN(val)) {
-          if (val >= 4 && val <= 14) {
+          if (val >= MIN_PLAYERS && val <= MAX_PLAYERS) {
             ltState.players = val;
             updateUI();
           }
@@ -1122,8 +932,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const resetBtn = document.getElementById("lt-reset-btn");
 
     if (reviewBtn) reviewBtn.addEventListener("click", () => {
-      const canReview = !!(ltState.name && ltState.email && ltState.phone && ltState.selectedRounds && ltState.selectedDate && ltState.selectedSlot);
-      if (canReview) {
+      if (ltCanReview()) {
         ltState.step = "review";
         updateUI();
       }
@@ -1146,7 +955,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ltState.email = "";
       ltState.phone = "";
       ltState.city = "";
-      ltState.players = 4;
+      ltState.players = MIN_PLAYERS;
       ltState.gameMode = "Battle Royale";
       ltState.termsChecked1 = false;
       ltState.termsChecked2 = false;
@@ -1156,7 +965,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (phoneInput) phoneInput.value = "";
       if (emailInput) emailInput.value = "";
       if (cityInput) cityInput.value = "";
-      if (playersInput) playersInput.value = 4;
+      if (playersInput) playersInput.value = MIN_PLAYERS;
+      contactInputs.forEach((el) => window.MS.showFieldError(el, false));
       if (gamemodeSelect) gamemodeSelect.value = "Battle Royale";
       if (termsCheckbox1) termsCheckbox1.checked = false;
       if (termsCheckbox2) termsCheckbox2.checked = false;
@@ -1168,9 +978,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const dateSummary = document.getElementById("lt-date-summary");
     const timeSummary = document.getElementById("lt-time-summary");
 
-    if (pkgSummary) pkgSummary.addEventListener("click", () => { ltState.mobileStep = 1; updateUI(); });
-    if (dateSummary) dateSummary.addEventListener("click", () => { ltState.mobileStep = 2; updateUI(); });
-    if (timeSummary) timeSummary.addEventListener("click", () => { ltState.mobileStep = 3; updateUI(); });
+    [[pkgSummary, 1], [dateSummary, 2], [timeSummary, 3]].forEach(([bar, step]) => {
+      if (!bar) return;
+      const open = () => { ltState.mobileStep = step; updateUI(); };
+      bar.addEventListener("click", open);
+      bar.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      });
+    });
 
     let resizeTimeout;
     window.addEventListener("resize", () => {

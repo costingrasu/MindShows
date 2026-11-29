@@ -22,7 +22,7 @@
                     </svg>
                 </div>
                 <div class="footer-info">
-                    <p class="footer-copyright">Copyright 2026 Mindshows SRL</p>
+                    <p class="footer-copyright">Copyright <?php echo esc_html(date('Y')); ?> Mindshows SRL</p>
                     <p class="footer-contact">Email: <a href="mailto:hello@mindshows.ro">hello@mindshows.ro</a><br>Phone: <a href="tel:+40750446520">+40750446520</a></p>
                 </div>
             </div>
@@ -55,6 +55,6 @@
         </div>
     </footer>
 
-    </div><?php wp_footer(); ?>
+    <?php wp_footer(); ?>
 </body>
 </html>

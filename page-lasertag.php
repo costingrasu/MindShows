@@ -7,13 +7,13 @@ get_header();
 
 $theme_uri = get_stylesheet_directory_uri();
 
-$hero_sec    = function_exists('get_field') ? get_field('lt_hero_section') : null;
-$kp_sec      = function_exists('get_field') ? get_field('lt_keynotes_section') : null;
-$about_sec   = function_exists('get_field') ? get_field('lt_about_section') : null;
-$mission_sec = function_exists('get_field') ? get_field('lt_mission_section') : null;
-$pkg_sec     = function_exists('get_field') ? get_field('lt_packages_section') : null;
-$disc_sec    = function_exists('get_field') ? get_field('lt_discounts_section') : null;
-$booking_sec = function_exists('get_field') ? get_field('lt_booking_section') : null;
+$hero_sec    = mindshows_field('lt_hero_section');
+$kp_sec      = mindshows_field('lt_keynotes_section');
+$about_sec   = mindshows_field('lt_about_section');
+$mission_sec = mindshows_field('lt_mission_section');
+$pkg_sec     = mindshows_field('lt_packages_section');
+$disc_sec    = mindshows_field('lt_discounts_section');
+$booking_sec = mindshows_field('lt_booking_section');
 
 $hero_bg_img = mindshows_lasertag_hero_url($hero_sec);
 $hero_eyebrow= ($hero_sec && !empty($hero_sec['eyebrow'])) ? $hero_sec['eyebrow'] : 'MIND SHOWS';
@@ -73,32 +73,11 @@ for ($i = 1; $i <= 6; $i++) {
 $pkg_eyebrow            = ($pkg_sec && !empty($pkg_sec['eyebrow'])) ? $pkg_sec['eyebrow'] : 'Packages';
 $pkg_title              = ($pkg_sec && !empty($pkg_sec['title'])) ? $pkg_sec['title'] : 'Choose your game package';
 $pkg_sub                = ($pkg_sec && !empty($pkg_sec['subtitle'])) ? $pkg_sec['subtitle'] : 'One round gets you into the game. More rounds unlock the full experience.';
-$slot_duration_minutes  = ($pkg_sec && !empty($pkg_sec['slot_duration_minutes'])) ? intval($pkg_sec['slot_duration_minutes']) : 30;
 $pkg_cta                = ($pkg_sec && !empty($pkg_sec['cta_text'])) ? $pkg_sec['cta_text'] : 'Join the game';
 
-$pkg_defaults = array(
-    1 => array('rounds' => 1, 'tag' => 'A quick first mission.', 'price' => 39, 'unit' => 'LEI / player'),
-    2 => array('rounds' => 2, 'tag' => 'More action. More strategy. More fun.', 'price' => 69, 'unit' => 'LEI / player', 'badge' => 'MOST POPULAR'),
-    3 => array('rounds' => 3, 'tag' => 'The full mission experience.', 'price' => 99, 'unit' => 'LEI / player')
-);
-$pkgs = array();
-for ($i = 1; $i <= 3; $i++) {
-    $p_data = ($pkg_sec && isset($pkg_sec['pkg' . $i])) ? $pkg_sec['pkg' . $i] : null;
-    $rounds = ($p_data && isset($p_data['rounds']) && intval($p_data['rounds']) > 0) ? intval($p_data['rounds']) : $pkg_defaults[$i]['rounds'];
-    $name   = $rounds . ' ROUND' . ($rounds > 1 ? 'S' : '');
-    $tot_min= $rounds * $slot_duration_minutes;
-
-    $pkgs[$i] = array(
-        'rounds'    => $rounds,
-        'name'      => $name,
-        'tot_min'   => $tot_min,
-        'tag'       => ($p_data && !empty($p_data['tag'])) ? $p_data['tag'] : $pkg_defaults[$i]['tag'],
-        'price'     => ($p_data && isset($p_data['price']) && $p_data['price'] !== '') ? $p_data['price'] : $pkg_defaults[$i]['price'],
-        'unit'      => ($p_data && !empty($p_data['unit'])) ? $p_data['unit'] : $pkg_defaults[$i]['unit'],
-        'badge'     => ($p_data && !empty($p_data['badge'])) ? $p_data['badge'] : (isset($pkg_defaults[$i]['badge']) ? $pkg_defaults[$i]['badge'] : ''),
-        'benefits'  => ($p_data && !empty($p_data['benefits'])) ? $p_data['benefits'] : null
-    );
-}
+$lt_packages           = lt_get_packages();
+$slot_duration_minutes = $lt_packages['slot'];
+$pkgs                  = $lt_packages['packages'];
 
 $pkg_benefits_defaults = array(
     1 => array('1 laser tag round', 'Performance Paper included', 'Briefing included', 'Access to the LUN.R Camping bar & lounge', 'Water included', 'Rent or buy spare T-Shirt'),
@@ -320,7 +299,7 @@ $check_svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path 
                     <div id="lt-pkg-choices" class="lt-pkg-choices"></div>
                 </div>
                 
-                <div id="lt-pkg-summary" class="lt-summary-bar" style="display:none;"></div>
+                <div id="lt-pkg-summary" class="lt-summary-bar" role="button" tabindex="0" style="display:none;"></div>
 
                 <div class="lt-booking-grid">
                     <div class="lt-booking-card" id="lt-cal-card">
@@ -330,7 +309,7 @@ $check_svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path 
                                 <span class="lt-step-label">Pick a date</span>
                             </div>
                         </div>
-                        <div id="lt-date-summary" class="lt-summary-bar" style="display:none;"></div>
+                        <div id="lt-date-summary" class="lt-summary-bar" role="button" tabindex="0" style="display:none;"></div>
                         
                         <div id="lt-calendar-body">
                             <div id="lt-date-lock" class="lt-lock-overlay">
@@ -366,9 +345,9 @@ $check_svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path 
                                 <span class="lt-step-label">Choose a time</span>
                             </div>
                         </div>
-                        <div id="lt-time-summary" class="lt-summary-bar" style="display:none;"></div>
+                        <div id="lt-time-summary" class="lt-summary-bar" role="button" tabindex="0" style="display:none;"></div>
                         <p id="lt-no-date-msg" class="lt-no-date-msg">Pick a date to see available time slots.</p>
-                        <div id="lt-slots-container"></div>
+                        <div id="lt-slots-container" aria-live="polite"></div>
                     </div>
 
                     <div class="lt-booking-card" id="lt-form-card">
@@ -379,29 +358,30 @@ $check_svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path 
                             </div>
                         </div>
                         
+                        <div class="ms-hp" aria-hidden="true"><label>Website <input type="text" id="lt-website" name="website" value="" tabindex="-1" autocomplete="off"></label></div>
                         <div class="lt-form-grid">
                             <div class="lt-form-field">
                                 <label class="lt-label" for="lt-name">Full name</label>
                                 <div class="lt-input-wrap">
-                                    <input type="text" id="lt-name" placeholder="Your name" class="lt-input"/>
+                                    <input type="text" id="lt-name" name="name" placeholder="Your name" class="lt-input" autocomplete="name" maxlength="80" data-error="Please enter your full name."/>
                                 </div>
                             </div>
                             <div class="lt-form-field">
                                 <label class="lt-label" for="lt-phone">Phone</label>
                                 <div class="lt-input-wrap">
-                                    <input type="tel" id="lt-phone" placeholder="07xx xxx xxx" class="lt-input"/>
+                                    <input type="tel" id="lt-phone" name="phone" placeholder="07xx xxx xxx" class="lt-input" autocomplete="tel" inputmode="tel" maxlength="20" data-error="Please enter a valid phone number (10-15 digits)."/>
                                 </div>
                             </div>
                             <div class="lt-form-field">
                                 <label class="lt-label" for="lt-email">Email</label>
                                 <div class="lt-input-wrap">
-                                    <input type="email" id="lt-email" placeholder="you@email.com" class="lt-input"/>
+                                    <input type="email" id="lt-email" name="email" placeholder="you@email.com" class="lt-input" autocomplete="email" maxlength="100" data-error="Please enter a valid email address."/>
                                 </div>
                             </div>
                             <div class="lt-form-field">
                                 <label class="lt-label" for="lt-city">City <span class="lt-optional">(optional)</span></label>
                                 <div class="lt-input-wrap">
-                                    <input type="text" id="lt-city" placeholder="Your city" class="lt-input"/>
+                                    <input type="text" id="lt-city" name="city" placeholder="Your city" class="lt-input" maxlength="60" data-error="Please enter a valid city or leave it empty."/>
                                 </div>
                             </div>
                         </div>
@@ -411,7 +391,7 @@ $check_svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path 
                                 <label class="lt-label" for="lt-players">Nr of players</label>
                                 <div class="lt-input-wrap lt-stepper-wrap">
                                     <button id="lt-dec-players" class="lt-stepper-btn" type="button" aria-label="Decrease number of players">-</button>
-                                    <input type="number" id="lt-players" min="4" max="14" value="4" class="lt-stepper-input" />
+                                    <input type="number" id="lt-players" min="<?php echo (int) LT_MIN_PLAYERS; ?>" max="<?php echo (int) LT_MAX_PLAYERS; ?>" value="<?php echo (int) LT_MIN_PLAYERS; ?>" class="lt-stepper-input" />
                                     <button id="lt-inc-players" class="lt-stepper-btn" type="button" aria-label="Increase number of players">+</button>
                                 </div>
                             </div>
@@ -419,11 +399,9 @@ $check_svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path 
                                 <label class="lt-label" for="lt-gamemode">Game mode</label>
                                 <div class="lt-input-wrap">
                                     <select id="lt-gamemode" class="lt-select">
-                                        <option value="Battle Royale">Battle Royale</option>
-                                        <option value="Team vs Team">Team vs Team</option>
-                                        <option value="Last One Standing">Last One Standing</option>
-                                        <option value="Capture the Flag">Capture the Flag</option>
-                                        <option value="VIP Escort">VIP Escort</option>
+                                        <?php foreach (lt_game_modes() as $mode) : ?>
+                                        <option value="<?php echo esc_attr($mode); ?>"><?php echo esc_html($mode); ?></option>
+                                        <?php endforeach; ?>
                                     </select>
                                 </div>
                             </div>
@@ -449,7 +427,7 @@ $check_svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path 
                         </div>
                         
                         <div class="lt-form-footer">
-                            <div id="lt-form-status" class="lt-form-status">Complete the steps to review</div>
+                            <div id="lt-form-status" class="lt-form-status" aria-live="polite">Complete the steps to review</div>
                             <button id="lt-review-btn" class="lt-btn-primary lt-btn-review" disabled>Review booking</button>
                         </div>
                     </div>
@@ -463,7 +441,7 @@ $check_svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path 
                 </div>
                 <p class="lt-review-sub">Check everything looks right before you confirm.</p>
                 <div class="lt-review-table" id="lt-review-table"></div>
-                <div id="lt-error-container" class="lt-error-container" style="display:none; color:#ed1b68; font-family:'Outfit',sans-serif; font-size:14px; margin-bottom:15px; text-align:center;"></div>
+                <div id="lt-error-container" class="lt-error-container" role="alert" style="display:none; color:#ed1b68; font-family:'Outfit',sans-serif; font-size:14px; margin-bottom:15px; text-align:center;"></div>
                 <div class="lt-review-actions">
                     <button id="lt-back-btn" class="lt-btn-outline">Back</button>
                     <button id="lt-confirm-btn" class="lt-btn-primary">Confirm booking</button>

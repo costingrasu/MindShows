@@ -18,6 +18,6 @@ if (!defined('ABSPATH')) {
         <p class="dev-hero-copy"><?php echo wp_kses_post($args['desc']); ?></p>
 
         <?php if (!empty($args['btn_href'])) : ?>
-        <a href="<?php echo esc_attr($args['btn_href']); ?>" class="dev-hero-btn"><?php echo esc_html($args['btn_text']); ?></a>
+        <a href="<?php echo esc_attr($args['btn_href']); ?>" class="dev-hero-btn ms-btn"><?php echo esc_html($args['btn_text']); ?></a>
         <?php endif; ?>
     </section>

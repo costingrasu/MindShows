@@ -8,7 +8,7 @@ while ( have_posts() ) : the_post();
 
     $show = array();
     foreach (array('galerie', 'about', 'detalii', 'pentru_tine', 'booking') as $slug) {
-        $value = get_field("irl_show_{$slug}", $post_id);
+        $value = mindshows_field("irl_show_{$slug}", $post_id);
         $show[$slug] = ($value === null) ? true : (bool) $value;
     }
 ?>

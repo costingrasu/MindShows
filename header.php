@@ -9,10 +9,13 @@
     <?php if (mindshows_is_home_view()) : ?>
     <link rel="preload" href="<?php echo get_template_directory_uri(); ?>/assets/images/bg-development.webp" as="image">
     <?php endif; ?>
+    <script>document.documentElement.setAttribute('data-rv', '');setTimeout(function () { if (!window.MS) document.documentElement.removeAttribute('data-rv'); }, 3000);</script>
     <?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
 
+<?php $header_btn = mindshows_header_button(); ?>
 <header class="site-header">
     <div class="header-inner">
         <div class="logo-container">
@@ -45,17 +48,17 @@
                 'menu_class' => 'nav-links'
             ) ); 
             ?>
-            <a href="/journey/challengers/#signup" class="btn-signup">Sign Up</a>
+            <a href="<?php echo esc_url($header_btn['link']); ?>" class="btn-signup"><?php echo esc_html($header_btn['text']); ?></a>
         </nav>
 
-        <button class="mobile-toggle" aria-label="Open Menu">
-            <svg width="28" height="16" viewBox="0 0 28 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <button type="button" class="mobile-toggle" aria-label="Deschide meniul" aria-expanded="false" aria-controls="mobile-menu">
+            <svg aria-hidden="true" width="28" height="16" viewBox="0 0 28 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M0.707153 0.707108L13.9572 13.9571L27.2072 0.707107" stroke="white" stroke-width="2"/>
             </svg>
         </button>
     </div>
 
-    <nav class="mobile-menu-overlay" aria-label="Mobile Navigation">
+    <nav id="mobile-menu" class="mobile-menu-overlay" aria-label="Mobile Navigation">
         <?php 
             wp_nav_menu( array( 
                 'theme_location' => 'header-menu', 
@@ -63,6 +66,6 @@
                 'menu_class' => 'mobile-nav-links'
             ) ); 
         ?>
-        <a href="/journey/challengers/#signup" class="btn-signup mobile-signup-btn">Sign Up</a>
+        <a href="<?php echo esc_url($header_btn['link']); ?>" class="btn-signup mobile-signup-btn"><?php echo esc_html($header_btn['text']); ?></a>
     </nav>
 </header>

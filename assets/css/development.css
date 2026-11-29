@@ -8,27 +8,11 @@
     box-sizing: border-box;
 }
 
-@keyframes devpageRise {
-    from {
-        opacity: 0;
-        transform: translateY(24px);
-    }
-
-    to {
-        opacity: 1;
-        transform: none;
-    }
+.page-development {
+    --ms-rise: 24px;
 }
 
-@keyframes devpageFade {
-    from {
-        opacity: 0;
-    }
 
-    to {
-        opacity: 1;
-    }
-}
 
 [data-rv] .page-development [data-reveal] {
     opacity: 0;
@@ -91,7 +75,7 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    animation: devpageFade .8s ease-out backwards;
+    animation: msFade .8s ease-out backwards;
 }
 
 .devpage-hero-img {
@@ -129,7 +113,7 @@
     letter-spacing: -0.06em;
     text-align: center;
     color: #FFFFFF;
-    animation: devpageRise .9s cubic-bezier(.22, .61, .36, 1) backwards;
+    animation: msRise .9s cubic-bezier(.22, .61, .36, 1) backwards;
 }
 
 .devpage-hero-desc {
@@ -142,7 +126,7 @@
     letter-spacing: -0.005em;
     text-align: center;
     color: rgba(255, 255, 255, 0.55);
-    animation: devpageRise .9s cubic-bezier(.22, .61, .36, 1) .12s backwards;
+    animation: msRise .9s cubic-bezier(.22, .61, .36, 1) .12s backwards;
 }
 
 .page-development .devpage-btn,
@@ -186,7 +170,7 @@
 }
 
 .devpage-hero-btn {
-    animation: devpageRise .9s cubic-bezier(.22, .61, .36, 1) .24s backwards;
+    animation: msRise .9s cubic-bezier(.22, .61, .36, 1) .24s backwards;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2282,61 +2266,5 @@ a.devpage-tree-node-card:focus-visible {
     .devpage-ins-chip {
         padding: 10px 18px;
         font-size: 14px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    .page-development .devpage-hero-bg,
-    .page-development .devpage-hero-title,
-    .page-development .devpage-hero-desc,
-    .page-development .devpage-hero-btn {
-        animation: devpageFade .2s ease backwards;
-    }
-
-    .devpage-btn:active {
-        transform: none;
-    }
-
-    [data-rv] .page-development [data-reveal],
-    [data-rv] .devpage-learn,
-    [data-rv] .devpage-dirs,
-    [data-rv] .devpage-inscriere,
-    [data-rv] .devpage-tree,
-    [data-rv] .devpage-book,
-    [data-rv] .devpage-sidequests {
-        transform: none;
-        transition: opacity .2s ease;
-    }
-
-    .devpage-learn-card-icon {
-        transition: none;
-    }
-
-    .devpage-dir-card:hover,
-    .devpage-dir-card:focus-within {
-        transform: none;
-    }
-
-    .devpage-dir-card:hover .devpage-dir-card-bg,
-    .devpage-dir-card:focus-within .devpage-dir-card-bg,
-    .devpage-dir-card[data-expanded="true"] .devpage-dir-card-bg {
-        transform: none;
-    }
-
-    .devpage-dir-card-reveal {
-        transition: opacity .2s ease;
-    }
-
-    .devpage-tree-node:hover > .devpage-tree-node-card,
-    .devpage-tree-node-card:focus-visible,
-    a.devpage-tree-node-card:active {
-        transform: none;
-    }
-
-    .devpage-sq-card:hover,
-    .devpage-sq-card:hover .devpage-sq-card-title,
-    .devpage-sq-card:hover .devpage-sq-card-subtitle {
-        transform: none;
     }
 }

@@ -1,52 +1,6 @@
 (function () {
     'use strict';
 
-    var msEmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    var msRules = {
-        name: { msg: 'Introdu numele complet.', test: function (v) { return v.trim().length >= 2; } },
-        phone: { msg: 'Introdu un numar de telefon valid (10-15 cifre).', test: function (v) { var digits = v.replace(/\D/g, '').length; return /^[+\d\s().\/-]+$/.test(v.trim()) && digits >= 10 && digits <= 15; } },
-        email: { msg: 'Introdu o adresa de e-mail valida.', test: function (v) { return msEmailRegex.test(v.trim()); } },
-        city: { msg: 'Introdu un oras valid.', test: function (v) { return v.trim() === '' || v.trim().length >= 2; } },
-        participants: { msg: 'Introdu un numar de participanti intre 1 si 999.', test: function (v) { var n = Number(v); return v !== '' && Math.floor(n) === n && n >= 1 && n <= 999; } },
-        date: { msg: 'Alege data de azi sau o data din viitor.', test: function (v, el) { return v !== '' && v >= (el.getAttribute('min') || ''); } },
-        location: { msg: 'Introdu locatia evenimentului.', test: function (v) { return v.trim().length >= 2; } },
-        location_type: { msg: 'Alege tipul locatiei.', test: function (v) { return v !== ''; } },
-        objective: { msg: 'Alege obiectivul evenimentului.', test: function (v) { return v !== ''; } },
-        game: { msg: 'Alege jocul.', test: function (v) { return v !== ''; } }
-    };
-
-    function msFieldValid(el) {
-        var rule = msRules[el.name];
-        return !rule || rule.test(el.value, el);
-    }
-
-    function msShowFieldError(el, show) {
-        var group = el.closest('.dev-in-field-group');
-        var msg = group && group.querySelector('.dev-in-error-msg');
-        if (show && group && !msg) {
-            msg = document.createElement('span');
-            msg.className = 'dev-in-error-msg';
-            msg.setAttribute('role', 'alert');
-            group.appendChild(msg);
-        }
-        if (msg && show) msg.textContent = msRules[el.name].msg;
-        el.classList.toggle('error', show);
-        el.setAttribute('aria-invalid', show ? 'true' : 'false');
-    }
-
-    function msBindValidation(fields, onChange) {
-        fields.forEach(function (el) {
-            if (!el || !msRules[el.name]) return;
-            el.addEventListener('blur', function () {
-                if (el.value !== '' || el.classList.contains('error')) msShowFieldError(el, !msFieldValid(el));
-            });
-            el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', function () {
-                if (el.classList.contains('error')) msShowFieldError(el, !msFieldValid(el));
-                onChange();
-            });
-        });
-    }
-
     document.addEventListener('DOMContentLoaded', function () {
         initScrollReveal();
         initAccordions();
@@ -128,7 +82,6 @@
     }
 
     function initScrollReveal() {
-        document.documentElement.setAttribute('data-rv', '');
 
         var sections = document.querySelectorAll(
             '.dev-obiective, .dev-galerie, .dev-about, .dev-principii, .dev-traineri, .dev-pentru-tine, .dev-detalii, .dev-inscriere, .devpage-learn, .devpage-dirs, .devpage-tree, .devpage-book, .devpage-sidequests, .devpage-inscriere'
@@ -350,9 +303,11 @@
         if (!tiles.length) return;
 
         tiles.forEach(function (tile) {
-            tile.addEventListener('click', function () {
-                var isOpen = tile.getAttribute('data-open') === 'true';
-                tile.setAttribute('data-open', isOpen ? 'false' : 'true');
+            tile.setAttribute('aria-expanded', 'false');
+            window.MS.pressable(tile, function () {
+                var open = tile.getAttribute('data-open') !== 'true';
+                tile.setAttribute('data-open', open ? 'true' : 'false');
+                tile.setAttribute('aria-expanded', open ? 'true' : 'false');
             });
         });
     }
@@ -360,143 +315,46 @@
     function init3DCarousel() {
         var carousel = document.querySelector('.dev-carousel');
         if (!carousel) return;
-
-        var slides = Array.from(carousel.querySelectorAll('.dev-slide'));
-        var dots = Array.from(carousel.querySelectorAll('.dev-dot'));
-        var prevBtn = carousel.querySelector('.dev-arrow-prev');
-        var nextBtn = carousel.querySelector('.dev-arrow-next');
-        if (!slides.length) return;
-
-        var currentIndex = 0;
-        var totalSlides = slides.length;
-        var positions = ['c', 'mr', 'fr', 'fl', 'ml'];
-        var autoplayTimer = null;
-
-        function updateSlidePositions() {
-            slides.forEach(function (slide, i) {
-                slide.className = 'dev-slide';
-                var posIndex = (i - currentIndex + totalSlides) % totalSlides;
-                var posName = positions[posIndex] || 'fr';
-                slide.setAttribute('data-pos', posName);
-                if (dots[i]) dots[i].setAttribute('data-state', 'off');
-            });
-
-            slides[currentIndex].classList.add('active');
-            slides[currentIndex].setAttribute('data-pos', 'c');
-            if (dots[currentIndex]) dots[currentIndex].setAttribute('data-state', 'on');
-
-            var prevIndex = (currentIndex - 1 + totalSlides) % totalSlides;
-            var nextIndex = (currentIndex + 1) % totalSlides;
-            var prev2Index = (currentIndex - 2 + totalSlides) % totalSlides;
-            var next2Index = (currentIndex + 2) % totalSlides;
-
-            if (totalSlides > 1) {
-                slides[prevIndex].classList.add('prev');
-                slides[prevIndex].setAttribute('data-pos', 'ml');
-                slides[nextIndex].classList.add('next');
-                slides[nextIndex].setAttribute('data-pos', 'mr');
+        var ring = ['c', 'mr', 'fr', 'fl', 'ml'];
+        var overrides = [['prev', 'ml'], ['next', 'mr'], ['prev-2', 'fl'], ['next-2', 'fr']];
+        window.MS.carousel(carousel, {
+            slide: '.dev-slide',
+            dot: '.dev-dot',
+            prev: '.dev-arrow-prev',
+            next: '.dev-arrow-next',
+            interval: 3500,
+            onChange: function (i, slides, dots) {
+                slides.forEach(function (slide, k) {
+                    var pos = ring[(k - i + slides.length) % slides.length] || 'fr';
+                    overrides.forEach(function (o) { if (slide.classList.contains(o[0])) pos = o[1]; });
+                    slide.setAttribute('data-pos', k === i ? 'c' : pos);
+                });
+                dots.forEach(function (d, k) { d.setAttribute('data-state', k === i ? 'on' : 'off'); });
             }
-            if (totalSlides > 3) {
-                slides[prev2Index].classList.add('prev-2');
-                slides[prev2Index].setAttribute('data-pos', 'fl');
-                slides[next2Index].classList.add('next-2');
-                slides[next2Index].setAttribute('data-pos', 'fr');
-            }
-        }
-
-        function nextSlide() {
-            currentIndex = (currentIndex + 1) % totalSlides;
-            updateSlidePositions();
-        }
-
-        function prevSlide() {
-            currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
-            updateSlidePositions();
-        }
-
-        function startAutoplay() {
-            stopAutoplay();
-            autoplayTimer = setInterval(nextSlide, 3500);
-        }
-
-        function stopAutoplay() {
-            if (autoplayTimer) {
-                clearInterval(autoplayTimer);
-                autoplayTimer = null;
-            }
-        }
-
-        if (nextBtn) {
-            nextBtn.addEventListener('click', function () {
-                nextSlide();
-                startAutoplay();
-            });
-        }
-        if (prevBtn) {
-            prevBtn.addEventListener('click', function () {
-                prevSlide();
-                startAutoplay();
-            });
-        }
-
-        dots.forEach(function (dot, idx) {
-            dot.addEventListener('click', function () {
-                currentIndex = idx;
-                updateSlidePositions();
-                startAutoplay();
-            });
         });
-
-        slides.forEach(function (slide, idx) {
-            slide.addEventListener('click', function () {
-                if (slide.classList.contains('prev') || slide.classList.contains('next')) {
-                    currentIndex = idx;
-                    updateSlidePositions();
-                    startAutoplay();
-                }
-            });
-        });
-
-        var touchStartX = 0;
-        var touchEndX = 0;
-        carousel.addEventListener('touchstart', function (e) {
-            stopAutoplay();
-            touchStartX = e.changedTouches[0].screenX;
-        }, { passive: true });
-
-        carousel.addEventListener('touchend', function (e) {
-            touchEndX = e.changedTouches[0].screenX;
-            if (touchStartX - touchEndX > 45) {
-                nextSlide();
-            } else if (touchEndX - touchStartX > 45) {
-                prevSlide();
-            }
-            startAutoplay();
-        }, { passive: true });
-
-        carousel.addEventListener('mouseenter', stopAutoplay);
-        carousel.addEventListener('mouseleave', startAutoplay);
-
-        updateSlidePositions();
-        startAutoplay();
     }
 
     function initTrainers() {
         var trainers = document.querySelectorAll('.dev-trainer');
         if (!trainers.length) return;
 
+        function toggle(card) {
+            var open = card.getAttribute('data-exp') !== '1';
+            trainers.forEach(function (other) {
+                other.setAttribute('data-exp', '0');
+                other.setAttribute('aria-expanded', 'false');
+            });
+            card.setAttribute('data-exp', open ? '1' : '0');
+            card.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
         trainers.forEach(function (card) {
             card.setAttribute('data-exp', '0');
-
-            card.addEventListener('click', function (e) {
-                if (window.innerWidth <= 1024) {
-                    var isExp = card.getAttribute('data-exp') === '1';
-                    trainers.forEach(function (other) {
-                        if (other !== card) other.setAttribute('data-exp', '0');
-                    });
-                    card.setAttribute('data-exp', isExp ? '0' : '1');
-                }
+            card.setAttribute('aria-expanded', 'false');
+            card.addEventListener('click', function () {
+                if (window.innerWidth <= 1024) toggle(card);
             });
+            window.MS.pressable(card, function () { toggle(card); }, true);
         });
     }
 
@@ -504,19 +362,7 @@
         var calEl = document.querySelector('.dev-cal');
         if (!calEl) return;
         if (calEl.closest('.dev-inscriere[data-empty="1"]')) return;
-        var sessionsPayload = {
-            locations: ['Constanta', 'Bucuresti'],
-            sessions: {
-                'Constanta': [
-                    { year: 2026, month: 11, days: [10, 11], time: '9:00 - 17:00', title: 'Modul 1 Dezvoltare' },
-                    { year: 2026, month: 11, days: [17, 18], time: '9:00 - 17:00', title: 'Modul 1 Dezvoltare' }
-                ],
-                'Bucuresti': [
-                    { year: 2026, month: 11, days: [3, 4], time: '9:00 - 17:00', title: 'Modul 1 Dezvoltare' },
-                    { year: 2026, month: 11, days: [10, 11], time: '9:00 - 17:00', title: 'Modul 1 Dezvoltare' }
-                ]
-            }
-        };
+        var sessionsPayload = { locations: [], sessions: {} };
 
         var dataScript = document.getElementById('dev-sessions-data');
         if (dataScript) {
@@ -526,18 +372,28 @@
                     sessionsPayload = parsed;
                 }
             } catch (err) {
-                console.warn('Could not parse dev sessions data, using default schedule.', err);
+                console.warn('Could not parse dev sessions data.', err);
             }
         }
 
         var locations = sessionsPayload.locations || Object.keys(sessionsPayload.sessions || {});
-        if (!locations.length) locations = ['Constanta'];
 
-        var activeCity = locations[0];
+        var activeCity = locations[0] || '';
         var now = new Date();
-        var currentYear = now.getFullYear();
-        var currentMonth = now.getMonth();
         var selectedDay = null;
+
+        function firstMonthKey(city) {
+            var first = null;
+            ((sessionsPayload.sessions || {})[city] || []).forEach(function (s) {
+                var key = s.year * 12 + s.month;
+                if (first === null || key < first) first = key;
+            });
+            var today = now.getFullYear() * 12 + now.getMonth();
+            return first === null || first < today ? today : first;
+        }
+        var startKey = firstMonthKey(activeCity);
+        var currentYear = Math.floor(startKey / 12);
+        var currentMonth = startKey % 12;
         var pendingTime = null;
 
         try {
@@ -574,6 +430,7 @@
         ];
 
         var monthShortNames = ['Ian', 'Feb', 'Mar', 'Apr', 'Mai', 'Iun', 'Iul', 'Aug', 'Sep', 'Oct', 'Noi', 'Dec'];
+        var monthNamesRo = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
 
         var citiesWrap = calEl.querySelector('.dev-cal-cities');
         var monthLabel = calEl.querySelector('.dev-cal-month-label');
@@ -599,24 +456,11 @@
                 btn.addEventListener('click', function () {
                     activeCity = city;
                     selectedDay = null;
+                    var key = firstMonthKey(city);
+                    currentYear = Math.floor(key / 12);
+                    currentMonth = key % 12;
 
-                    var form = document.querySelector('.dev-in-form');
-                    if (form) {
-                        var nIn = form.querySelector('#dev-in-name');
-                        var pIn = form.querySelector('#dev-in-phone');
-                        var eIn = form.querySelector('#dev-in-email');
-                        var cIn = form.querySelector('#dev-in-city');
-                        [nIn, pIn, eIn, cIn].forEach(function (el) {
-                            if (el) { el.value = ''; msShowFieldError(el, false); }
-                        });
-                    }
-
-                    if (formDateDisplay) {
-                        formDateDisplay.textContent = 'Selecteaza o data din calendar';
-                        formDateDisplay.removeAttribute('data-selected-date');
-                        formDateDisplay.removeAttribute('data-selected-time');
-                        formDateDisplay.classList.remove('error');
-                    }
+                    window.MS.clearDate(formDateDisplay);
 
                     updateLocationPills();
                     renderGrid();
@@ -656,10 +500,15 @@
             return dayPart + ' ' + mName + ' ' + s.year;
         }
 
+        function atFirstMonth() {
+            return currentYear * 12 + currentMonth <= now.getFullYear() * 12 + now.getMonth();
+        }
+
         function renderGrid() {
             if (monthLabel) {
                 monthLabel.textContent = monthNames[currentMonth] + ' ' + currentYear;
             }
+            if (prevMonthBtn) prevMonthBtn.disabled = atFirstMonth();
 
             if (!daysGrid) return;
             daysGrid.innerHTML = '';
@@ -683,7 +532,15 @@
 
             for (var i = 0; i < totalCells; i++) {
                 var dayNum = i - startOffset + 1;
-                var cell = document.createElement('div');
+                var matches = [];
+                if (dayNum >= 1 && dayNum <= daysInMonth) {
+                    activeSessions.forEach(function (s) {
+                        if (s.days && s.days.indexOf(dayNum) !== -1) {
+                            matches.push(s);
+                        }
+                    });
+                }
+                var cell = document.createElement(matches.length ? 'button' : 'div');
                 cell.setAttribute('data-day', '');
 
                 if (dayNum < 1 || dayNum > daysInMonth) {
@@ -692,13 +549,6 @@
                     cell.textContent = '';
                 } else {
                     cell.textContent = String(dayNum);
-
-                    var matches = [];
-                    activeSessions.forEach(function (s) {
-                        if (s.days && s.days.indexOf(dayNum) !== -1) {
-                            matches.push(s);
-                        }
-                    });
 
                     if (matches.length) {
                         var session = matches[0];
@@ -714,17 +564,12 @@
                         }
 
                         var isSelected = !!selectedRunDays[dayNum];
+                        cell.type = 'button';
                         cell.setAttribute('data-mark', isSelected ? 'sel' : 'on');
                         cell.setAttribute('data-edge', edge);
-
-                        (function (clickedDay) {
-                            cell.addEventListener('click', function () {
-                                selectedDay = clickedDay;
-                                pendingTime = null;
-                                clearFormFields();
-                                renderGrid();
-                            });
-                        })(dayNum);
+                        cell.setAttribute('data-num', String(dayNum));
+                        cell.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+                        cell.setAttribute('aria-label', dayNum + ' ' + monthNamesRo[currentMonth] + ' ' + currentYear + ', sesiune disponibila');
                     } else {
                         cell.setAttribute('data-mark', 'off');
                         cell.setAttribute('data-edge', 'n');
@@ -764,7 +609,10 @@
                 if (timeEl) timeEl.textContent = time;
                 if (titleEl && sess.title) titleEl.textContent = sess.title;
 
-                if (btn) {
+                if (btn && sess.full) {
+                    btn.disabled = true;
+                    btn.textContent = 'Complet';
+                } else if (btn) {
                     btn.addEventListener('click', function () {
                         applySessionToForm(sess);
                     });
@@ -779,32 +627,28 @@
             });
         }
 
-        function clearFormFields() {
-            var form = document.querySelector('.dev-in-form');
-            if (form) {
-                var nIn = form.querySelector('#dev-in-name');
-                var pIn = form.querySelector('#dev-in-phone');
-                var eIn = form.querySelector('#dev-in-email');
-                var cIn = form.querySelector('#dev-in-city');
-                [nIn, pIn, eIn, cIn].forEach(function (el) {
-                    if (el) { el.value = ''; msShowFieldError(el, false); }
-                });
-            }
-
-            if (formDateDisplay) {
-                formDateDisplay.textContent = 'Selecteaza o data din calendar';
-                formDateDisplay.removeAttribute('data-selected-date');
-                formDateDisplay.removeAttribute('data-selected-time');
-                formDateDisplay.classList.remove('error');
-            }
+        if (daysGrid) {
+            daysGrid.addEventListener('click', function (e) {
+                var cell = e.target.closest('button[data-num]');
+                if (!cell) return;
+                selectedDay = parseInt(cell.getAttribute('data-num'), 10);
+                pendingTime = null;
+                window.MS.clearDate(formDateDisplay);
+                renderGrid();
+                var again = daysGrid.querySelector('button[data-num="' + selectedDay + '"]');
+                if (again) again.focus();
+            });
         }
 
         function applySessionToForm(sess, skipScroll) {
             var formattedDate = formatSessionDateRange(sess);
             var formattedTime = sess.time || '9:00 - 17:00';
 
+            var iso = sess.year + '-' + String(sess.month + 1).padStart(2, '0') + '-' + String(sess.days[0]).padStart(2, '0');
             if (formDateDisplay) {
                 formDateDisplay.textContent = formattedDate + ', ' + formattedTime;
+                formDateDisplay.setAttribute('data-selected-iso', iso);
+                formDateDisplay.setAttribute('data-selected-city', activeCity);
                 formDateDisplay.setAttribute('data-selected-date', formattedDate);
                 formDateDisplay.setAttribute('data-selected-time', formattedTime);
                 formDateDisplay.classList.remove('error');
@@ -812,21 +656,12 @@
 
             document.dispatchEvent(new CustomEvent('dev:session-selected', {
                 detail: {
-                    iso: sess.year + '-' + String(sess.month + 1).padStart(2, '0') + '-' + String(sess.days[0]).padStart(2, '0'),
+                    iso: iso,
                     city: activeCity,
                     time: formattedTime,
                     auto: !!skipScroll
                 }
             }));
-
-            var form = document.querySelector('.dev-in-form');
-            if (form) {
-                var submitBtn = form.querySelector('.dev-in-submit');
-                if (submitBtn) {
-                    var probe = form.querySelector('#dev-in-name');
-                    if (probe) probe.dispatchEvent(new Event('input', { bubbles: true }));
-                }
-            }
 
             if (skipScroll) return;
 
@@ -838,6 +673,7 @@
 
         if (prevMonthBtn) {
             prevMonthBtn.addEventListener('click', function () {
+                if (atFirstMonth()) return;
                 currentMonth--;
                 if (currentMonth < 0) {
                     currentMonth = 11;
@@ -863,13 +699,8 @@
         calEl.msLoad = function (payload) {
             sessionsPayload = payload;
             locations = payload.locations;
-            activeCity = locations[0];
-            var first = null;
-            ((payload.sessions || {})[activeCity] || []).forEach(function (s) {
-                var key = s.year * 12 + s.month;
-                if (first === null || key < first) first = key;
-            });
-            if (first === null) first = now.getFullYear() * 12 + now.getMonth();
+            activeCity = locations[0] || '';
+            var first = firstMonthKey(activeCity);
             currentYear = Math.floor(first / 12);
             currentMonth = first % 12;
             selectedDay = null;
@@ -887,148 +718,46 @@
         var successCard = document.querySelector('.dev-in-done');
         if (!form) return;
 
-        var nameInput = form.querySelector('#dev-in-name');
-        var phoneInput = form.querySelector('#dev-in-phone');
-        var emailInput = form.querySelector('#dev-in-email');
-        var cityInput = form.querySelector('#dev-in-city');
         var dateDisplay = form.querySelector('.dev-in-date-display');
-        var submitBtn = form.querySelector('.dev-in-submit');
-        var resetBtn = document.querySelector('.dev-in-reset-btn');
+        var textFields = ['#dev-in-name', '#dev-in-phone', '#dev-in-email', '#dev-in-city']
+            .map(function (sel) { return form.querySelector(sel); })
+            .filter(Boolean);
 
-        var doneDatePill = document.querySelector('.dev-in-done-pill.date-pill');
-        var doneTimePill = document.querySelector('.dev-in-done-pill.time-pill');
-
-        var textFields = [nameInput, phoneInput, emailInput, cityInput].filter(Boolean);
-
-        function checkFormValidity() {
-            if (!submitBtn) return;
-            var dateOk = !!(dateDisplay && dateDisplay.hasAttribute('data-selected-date'));
-            submitBtn.disabled = !(textFields.every(msFieldValid) && dateOk);
-        }
-
-        msBindValidation(textFields, checkFormValidity);
-
-        if (dateDisplay && window.MutationObserver) {
-            var dateObserver = new MutationObserver(function () {
-                checkFormValidity();
-            });
-            dateObserver.observe(dateDisplay, {
-                attributes: true,
-                attributeFilter: ['data-selected-date']
-            });
-        }
-
-        checkFormValidity();
-
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            handleSubmit();
+        document.addEventListener('dev:session-selected', function (e) {
+            dateDisplay.setAttribute('data-selected-iso', e.detail.iso);
+            dateDisplay.setAttribute('data-selected-city', e.detail.city);
         });
 
-        if (submitBtn) {
-            submitBtn.addEventListener('click', function (e) {
-                e.preventDefault();
-                handleSubmit();
-            });
-        }
-
-        var sending = false;
-
-        function handleSubmit() {
-            if (sending) return;
-            var name = nameInput ? nameInput.value.trim() : '';
-            var phone = phoneInput ? phoneInput.value.trim() : '';
-            var email = emailInput ? emailInput.value.trim() : '';
-            var city = cityInput ? cityInput.value.trim() : '';
-            var date = dateDisplay ? (dateDisplay.getAttribute('data-selected-date') || '') : '';
-            var time = dateDisplay ? (dateDisplay.getAttribute('data-selected-time') || '9:00 - 17:00') : '9:00 - 17:00';
-
-            var hasError = false;
-
-            textFields.forEach(function (el) {
-                var ok = msFieldValid(el);
-                msShowFieldError(el, !ok);
-                if (!ok) hasError = true;
-            });
-
-            if (!date && dateDisplay) {
-                dateDisplay.classList.add('error');
-                hasError = true;
-            } else if (dateDisplay) {
-                dateDisplay.classList.remove('error');
+        var booking = window.MS.bookingForm(form, {
+            action: 'dev_submit_enrollment',
+            url: window.devAjax ? window.devAjax.url : '/wp-admin/admin-ajax.php',
+            submit: form.querySelector('.dev-in-submit'),
+            errorBox: form.querySelector('.irl-bk-error'),
+            dateDisplay: dateDisplay,
+            fields: function () { return textFields; },
+            extra: function (data) {
+                data.append('post_id', form.getAttribute('data-post-id') || 0);
+                data.append('session_city', dateDisplay.getAttribute('data-selected-city') || '');
+                data.append('date', dateDisplay.getAttribute('data-selected-date') || '');
+            },
+            onDone: function (res) {
+                form.setAttribute('data-hidden', 'true');
+                if (!successCard) return;
+                successCard.querySelector('.date-pill').textContent = res.date || dateDisplay.getAttribute('data-selected-date') || '';
+                successCard.querySelector('.time-pill').textContent = res.time || dateDisplay.getAttribute('data-selected-time') || '';
+                successCard.setAttribute('data-visible', 'true');
+                successCard.focus();
             }
+        });
 
-            if (hasError) {
-                return;
-            }
-
-            var postId = form.getAttribute('data-post-id') || 0;
-            var ajaxUrl = window.devAjax ? window.devAjax.url : '/wp-admin/admin-ajax.php';
-            var nonce = window.devAjax ? window.devAjax.nonce : '';
-
-            var formData = new FormData();
-            formData.append('action', 'dev_submit_enrollment');
-            formData.append('nonce', nonce);
-            formData.append('post_id', postId);
-            formData.append('name', name);
-            formData.append('phone', phone);
-            formData.append('email', email);
-            formData.append('city', city);
-            formData.append('date', date);
-            formData.append('time', time);
-
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Se trimite...';
-            }
-            sending = true;
-
-            fetch(ajaxUrl, {
-                method: 'POST',
-                body: formData
-            })
-                .then(function (res) { return res.json(); })
-                .then(function (data) {
-                    if (data && data.success) {
-                        form.setAttribute('data-hidden', 'true');
-                        if (successCard) {
-                            successCard.setAttribute('data-visible', 'true');
-                        }
-                        if (doneDatePill) doneDatePill.textContent = date || 'Data confirmată';
-                        if (doneTimePill) doneTimePill.textContent = time;
-                    } else {
-                        alert(data && data.data && data.data.message ? data.data.message : 'A apărut o eroare. Te rugăm să încerci din nou.');
-                    }
-                })
-                .catch(function (err) {
-                    console.error('Submission error', err);
-                    alert('A apărut o eroare de rețea. Te rugăm să încerci din nou.');
-                })
-                .finally(function () {
-                    sending = false;
-                    if (submitBtn) {
-                        submitBtn.textContent = 'Start Now';
-                        checkFormValidity();
-                    }
-                });
-        }
-
+        var resetBtn = successCard && successCard.querySelector('.dev-in-reset-btn');
         if (resetBtn) {
             resetBtn.addEventListener('click', function () {
-                textFields.forEach(function (el) {
-                    el.value = '';
-                    msShowFieldError(el, false);
-                });
-                if (dateDisplay) {
-                    dateDisplay.textContent = 'Selecteaza o data din calendar';
-                    dateDisplay.removeAttribute('data-selected-date');
-                    dateDisplay.removeAttribute('data-selected-time');
-                    dateDisplay.classList.remove('error');
-                }
-
-                if (successCard) successCard.setAttribute('data-visible', 'false');
+                booking.reset();
+                successCard.setAttribute('data-visible', 'false');
                 form.removeAttribute('data-hidden');
-                checkFormValidity();
+                var first = textFields[0];
+                if (first) first.focus();
             });
         }
     }
@@ -1045,7 +774,6 @@
         var errorBox = form.querySelector('.irl-bk-error');
         var dateDisplay = form.querySelector('.dev-in-date-display');
         var cards = section.querySelectorAll(listing ? '.irlpage-bk-mode' : '.irl-bk-card');
-        var submitLabel = submitBtn.textContent;
         var pills = done.querySelector('.dev-in-done-pills');
         var mobile = window.matchMedia('(max-width: 1024px)');
         var dateInput = form.querySelector('[name="date"]');
@@ -1067,20 +795,38 @@
 
         function homeStep(m) { return listing ? (m === 'public' ? 'games' : 'intro') : 'cards'; }
 
-        function activeFields() {
+        function activeFields(all) {
             return Array.prototype.filter.call(form.querySelectorAll('[name]'), function (el) {
+                if (el.name === 'website') return false;
                 var scope = el.closest('[data-only]');
-                return !scope || scope.getAttribute('data-only') === mode();
+                return all || !scope || scope.getAttribute('data-only') === mode();
             });
         }
 
-        function hasDate() { return dateDisplay.hasAttribute('data-selected-date') && dateDisplay.hasAttribute('data-selected-iso'); }
-
-        function checkValidity() {
-            var ok = activeFields().every(msFieldValid) && (mode() !== 'public' || hasDate());
-            submitBtn.disabled = !ok;
-            return ok;
-        }
+        var booking = window.MS.bookingForm(form, {
+            action: 'irl_submit_booking',
+            url: (window.irlAjax || {}).url,
+            submit: submitBtn,
+            errorBox: errorBox,
+            dateDisplay: dateDisplay,
+            needsDate: function () { return mode() === 'public'; },
+            fields: activeFields,
+            extra: function (data) {
+                data.append('post_id', gameSelect && mode() === 'private' ? gameSelect.value : section.getAttribute('data-post-id'));
+                data.append('mode', mode());
+                if (mode() === 'public') data.append('city', dateDisplay.getAttribute('data-selected-city') || '');
+            },
+            onDone: function (res) {
+                pills.hidden = mode() === 'private';
+                done.querySelector('.date-pill').textContent = res.date || '';
+                var timePill = done.querySelector('.time-pill');
+                timePill.textContent = res.time || '';
+                timePill.hidden = !res.time;
+                showDone(true);
+                done.focus();
+            }
+        });
+        var checkValidity = booking.check;
 
         function setState(newMode, step) {
             section.setAttribute('data-mode', newMode);
@@ -1098,7 +844,7 @@
                     target = box;
                 }
             });
-            errorBox.hidden = true;
+            booking.hideError();
             checkValidity();
             if (mobile.matches) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -1108,18 +854,10 @@
             done.setAttribute('data-visible', isDone ? 'true' : 'false');
         }
 
-        function clearDate() {
-            dateDisplay.classList.remove('error');
-            dateDisplay.textContent = 'Selecteaza o data din calendar';
-            ['data-selected-date', 'data-selected-time', 'data-selected-iso', 'data-selected-city'].forEach(function (a) {
-                dateDisplay.removeAttribute(a);
-            });
-        }
+        function clearDate() { window.MS.clearDate(dateDisplay); }
 
         function resetForm() {
-            form.reset();
-            form.querySelectorAll('[name]').forEach(function (el) { msShowFieldError(el, false); });
-            clearDate();
+            booking.reset();
             showDone(false);
         }
 
@@ -1147,62 +885,6 @@
             dateDisplay.setAttribute('data-selected-iso', e.detail.iso);
             dateDisplay.setAttribute('data-selected-city', e.detail.city);
             if (!e.detail.auto) setState('public', 'form');
-        });
-
-        msBindValidation(Array.prototype.slice.call(form.querySelectorAll('[name]')), function () {
-            errorBox.hidden = true;
-            checkValidity();
-        });
-        new MutationObserver(function () {
-            if (hasDate()) dateDisplay.classList.remove('error');
-            checkValidity();
-        }).observe(dateDisplay, { attributes: true, attributeFilter: ['data-selected-date', 'data-selected-iso'] });
-
-        var sending = false;
-
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            if (sending) return;
-            activeFields().forEach(function (el) { msShowFieldError(el, !msFieldValid(el)); });
-            if (mode() === 'public') dateDisplay.classList.toggle('error', !hasDate());
-            if (!checkValidity()) return;
-
-            var ajax = window.irlAjax || {};
-            var data = new FormData();
-            data.append('action', 'irl_submit_booking');
-            data.append('post_id', gameSelect && mode() === 'private' ? gameSelect.value : section.getAttribute('data-post-id'));
-            data.append('mode', mode());
-            activeFields().forEach(function (el) { data.append(el.name, el.value); });
-            if (mode() === 'public') {
-                data.append('date_iso', dateDisplay.getAttribute('data-selected-iso'));
-                data.append('time', dateDisplay.getAttribute('data-selected-time'));
-                data.append('city', dateDisplay.getAttribute('data-selected-city'));
-            }
-
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Se trimite...';
-            sending = true;
-
-            fetch(ajax.url || '/wp-admin/admin-ajax.php', { method: 'POST', body: data, credentials: 'same-origin' })
-                .then(function (r) { return r.json(); })
-                .then(function (res) {
-                    if (!res || !res.success) throw { serverMessage: res && res.data && res.data.message };
-                    pills.hidden = mode() === 'private';
-                    done.querySelector('.date-pill').textContent = res.data.date || '';
-                    var timePill = done.querySelector('.time-pill');
-                    timePill.textContent = res.data.time || '';
-                    timePill.hidden = !res.data.time;
-                    showDone(true);
-                })
-                .catch(function (err) {
-                    errorBox.textContent = (err && err.serverMessage) || 'A aparut o eroare. Te rugam sa incerci din nou.';
-                    errorBox.hidden = false;
-                })
-                .finally(function () {
-                    sending = false;
-                    submitBtn.textContent = submitLabel;
-                    checkValidity();
-                });
         });
 
         done.querySelector('.dev-in-reset-btn').addEventListener('click', function () {

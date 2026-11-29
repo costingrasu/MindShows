@@ -31,7 +31,7 @@ add_action('init', 'mindshows_irl_check_flush_rewrites', 99);
 
 function mindshows_irl_hero_url($post_id = 0) {
     $post_id = $post_id ?: get_queried_object_id();
-    $image = function_exists('get_field') ? get_field('irl_hero_bg_image', $post_id) : null;
+    $image = mindshows_field('irl_hero_bg_image', $post_id);
     return mindshows_acf_image_url($image, get_template_directory_uri() . '/assets/images/bg-irlGaming.webp');
 }
 
@@ -129,6 +129,7 @@ function mindshows_register_irl_gaming_acf_fields() {
             array('key' => 'field_irl_card_location', 'label' => 'Locatie', 'name' => 'irl_card_location', 'type' => 'text', 'placeholder' => 'Sala Noar, Bucuresti'),
             array('key' => 'field_irl_card_age', 'label' => 'Varsta', 'name' => 'irl_card_age', 'type' => 'text', 'placeholder' => '7 - 15 Ani', 'wrapper' => array('width' => '50')),
             array('key' => 'field_irl_card_places', 'label' => 'Locuri', 'name' => 'irl_card_places', 'type' => 'text', 'placeholder' => '10 Locuri', 'wrapper' => array('width' => '50')),
+            array('key' => 'field_irl_capacity', 'label' => 'Locuri maxime (jocuri publice)', 'name' => 'irl_capacity', 'type' => 'number', 'min' => 0, 'step' => 1, 'instructions' => 'Numarul maxim de participanti pe o sesiune publica. Gol = nelimitat.'),
         ),
         'location' => $location,
         'menu_order' => 5,
@@ -219,22 +220,44 @@ function mindshows_irlpage_booking_defaults() {
     );
 }
 
-function mindshows_irl_sessions_payload($post_id, $title) {
-    $payload = array('locations' => array(), 'sessions' => array());
-    foreach (mindshows_dev_expand_sessions($post_id) as $slot) {
-        if ($slot['date_end'] < current_time('Y-m-d')) {
-            continue;
-        }
-        $payload['sessions'][$slot['city']][] = array(
-            'year'  => (int) substr($slot['date_start'], 0, 4),
-            'month' => (int) substr($slot['date_start'], 5, 2) - 1,
-            'days'  => $slot['days'],
-            'time'  => $slot['time'],
-            'title' => $slot['title'] ?: $title,
-        );
+function mindshows_irl_capacity($post_id) {
+    return max(0, (int) mindshows_field('irl_capacity', $post_id));
+}
+
+function mindshows_irl_slot_key($post_id, $slot) {
+    return $post_id . '|' . $slot['date_start'] . '|' . $slot['time'] . '|' . $slot['city'];
+}
+
+function mindshows_irl_booked_count($post_id, $slot) {
+    $query = new WP_Query(array(
+        'post_type'      => 'irl_booking',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'fields'         => 'ids',
+        'no_found_rows'  => true,
+        'meta_query'     => array(array('key' => 'irl_bk_slot', 'value' => mindshows_irl_slot_key($post_id, $slot))),
+    ));
+    $total = 0;
+    foreach ($query->posts as $booking) {
+        $total += (int) get_post_meta(is_object($booking) ? $booking->ID : (int) $booking, 'irl_bk_participants', true);
     }
-    $payload['locations'] = array_keys($payload['sessions']);
-    return $payload;
+    return $total;
+}
+
+function mindshows_irl_booking_enabled($post_id) {
+    $value = mindshows_field('irl_show_booking', $post_id);
+    return $value === null ? true : (bool) $value;
+}
+
+function mindshows_irl_sessions_payload($post_id, $title) {
+    $capacity = mindshows_irl_capacity($post_id);
+    return mindshows_upcoming_sessions_payload($post_id, $title, function ($item, $slot) use ($post_id, $capacity) {
+        if ($capacity) {
+            $item['left'] = max(0, $capacity - mindshows_irl_booked_count($post_id, $slot));
+            $item['full'] = $item['left'] === 0;
+        }
+        return $item;
+    });
 }
 
 function mindshows_irl_booking_defaults() {
@@ -333,8 +356,16 @@ function mindshows_irl_submit_booking_handler() {
         wp_send_json_error(array('message' => $message));
     };
 
+    $guard = mindshows_booking_guard('irl_submit_booking');
+    if ($guard === 'spam') {
+        wp_send_json_success(array('message' => 'Rezervarea a fost trimisă cu succes!', 'date' => '', 'time' => ''));
+    }
+    if ($guard) {
+        $fail($guard);
+    }
+
     $post_id = isset($_POST['post_id']) ? absint($_POST['post_id']) : 0;
-    if (!$post_id || get_post_type($post_id) !== 'irl_gaming' || get_post_status($post_id) !== 'publish') {
+    if (!$post_id || get_post_type($post_id) !== 'irl_gaming' || get_post_status($post_id) !== 'publish' || !mindshows_irl_booking_enabled($post_id)) {
         $fail('Jocul selectat nu mai este disponibil.');
     }
 
@@ -348,27 +379,20 @@ function mindshows_irl_submit_booking_handler() {
         $fail('Te rugăm să completezi corect toate câmpurile obligatorii.');
     }
 
-    $game  = get_the_title($post_id);
+    $game  = html_entity_decode(get_the_title($post_id), ENT_QUOTES, 'UTF-8');
     $today = current_time('Y-m-d');
     $data  = array();
+    $slot  = null;
 
     if ($mode === 'public') {
-        $iso  = $field('date_iso');
-        $time = $field('time');
-        $city = $field('city');
-        $slot = null;
-        foreach (mindshows_dev_expand_sessions($post_id) as $candidate) {
-            if ($candidate['date_start'] === $iso && $candidate['time'] === $time && $candidate['city'] === $city && $candidate['date_end'] >= $today) {
-                $slot = $candidate;
-                break;
-            }
-        }
+        $slot = mindshows_find_upcoming_session($post_id, $field('date_iso'), $field('time'), $field('city'));
         if (!$slot) {
             $fail('Data selectată nu mai este disponibilă. Te rugăm să alegi altă dată.');
         }
         $data['date']     = html_entity_decode(mindshows_dev_format_range($slot), ENT_QUOTES, 'UTF-8') . ' ' . substr($slot['date_start'], 0, 4);
         $data['time']     = $slot['time'];
         $data['location'] = $slot['city'];
+        $data['slot']     = mindshows_irl_slot_key($post_id, $slot);
     } else {
         $settings = mindshows_irl_booking_settings($post_id);
         $date     = $field('date');
@@ -391,15 +415,6 @@ function mindshows_irl_submit_booking_handler() {
     }
 
     $type_label = $mode === 'public' ? 'Public' : 'Privat';
-    $booking_id = wp_insert_post(array(
-        'post_type'   => 'irl_booking',
-        'post_title'  => $name . ' – ' . $game . ' (' . $type_label . ')',
-        'post_status' => 'publish',
-    ));
-    if (is_wp_error($booking_id) || !$booking_id) {
-        $fail('A apărut o eroare la salvarea rezervării.');
-    }
-
     $meta = array_merge(array(
         'type'          => $mode,
         'name'          => $name,
@@ -412,8 +427,31 @@ function mindshows_irl_submit_booking_handler() {
         'objective'     => '',
         'created'       => current_time('mysql'),
     ), $data);
-    foreach ($meta as $key => $value) {
-        update_post_meta($booking_id, 'irl_bk_' . $key, $value);
+
+    $save = function () use ($post_id, $slot, $participants, $name, $game, $type_label, $meta) {
+        $capacity = $slot ? mindshows_irl_capacity($post_id) : 0;
+        if ($capacity && mindshows_irl_booked_count($post_id, $slot) + $participants > $capacity) {
+            return 'full';
+        }
+        $booking_id = wp_insert_post(array(
+            'post_type'   => 'irl_booking',
+            'post_title'  => $name . ' – ' . $game . ' (' . $type_label . ')',
+            'post_status' => 'publish',
+        ));
+        if (is_wp_error($booking_id) || !$booking_id) {
+            return 'error';
+        }
+        foreach ($meta as $key => $value) {
+            update_post_meta($booking_id, 'irl_bk_' . $key, $value);
+        }
+        return 'ok';
+    };
+    $result = $slot ? mindshows_with_lock('irl_' . $meta['slot'], $save) : $save();
+    if ($result === 'full') {
+        $fail('Nu mai sunt suficiente locuri la această sesiune. Te rugăm să alegi altă dată sau mai puțini participanți.');
+    }
+    if ($result !== 'ok') {
+        $fail('A apărut o eroare la salvarea rezervării. Te rugăm să încerci din nou.');
     }
 
     $rows = array(

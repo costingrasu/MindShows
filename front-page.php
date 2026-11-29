@@ -18,35 +18,35 @@ if ( ! function_exists( 'render_activity_element' ) ) {
     }
 }
 
-$act_buttons = function_exists('get_field') ? get_field('activity_buttons') : null;
-$dev_grp  = ($act_buttons && isset($act_buttons['development'])) ? $act_buttons['development'] : (function_exists('get_field') ? get_field('development') : null);
-$dev_mode = ($dev_grp && isset($dev_grp['dev_button_mode'])) ? $dev_grp['dev_button_mode'] : (function_exists('get_field') ? get_field('dev_button_mode') : 'span');
-$dev_text = ($dev_grp && isset($dev_grp['dev_button_text']) && $dev_grp['dev_button_text'] !== '') ? $dev_grp['dev_button_text'] : (function_exists('get_field') ? get_field('dev_button_text') : 'Coming Soon');
-$dev_link = ($dev_grp && isset($dev_grp['dev_button_link']) && $dev_grp['dev_button_link'] !== '') ? $dev_grp['dev_button_link'] : (function_exists('get_field') ? get_field('dev_button_link') : home_url('/development'));
+$act_buttons = mindshows_field('activity_buttons');
+$dev_grp  = ($act_buttons && isset($act_buttons['development'])) ? $act_buttons['development'] : mindshows_field('development');
+$dev_mode = ($dev_grp && isset($dev_grp['dev_button_mode'])) ? $dev_grp['dev_button_mode'] : mindshows_field('dev_button_mode');
+$dev_text = ($dev_grp && isset($dev_grp['dev_button_text']) && $dev_grp['dev_button_text'] !== '') ? $dev_grp['dev_button_text'] : mindshows_field('dev_button_text');
+$dev_link = ($dev_grp && isset($dev_grp['dev_button_link']) && $dev_grp['dev_button_link'] !== '') ? $dev_grp['dev_button_link'] : mindshows_field('dev_button_link');
 
-$irl_grp  = ($act_buttons && isset($act_buttons['irl_gaming'])) ? $act_buttons['irl_gaming'] : (function_exists('get_field') ? get_field('irl_gaming') : null);
-$irl_mode = ($irl_grp && isset($irl_grp['irl_button_mode'])) ? $irl_grp['irl_button_mode'] : (function_exists('get_field') ? get_field('irl_button_mode') : 'span');
-$irl_text = ($irl_grp && isset($irl_grp['irl_button_text']) && $irl_grp['irl_button_text'] !== '') ? $irl_grp['irl_button_text'] : (function_exists('get_field') ? get_field('irl_button_text') : 'Coming Soon');
-$irl_link = ($irl_grp && isset($irl_grp['irl_button_link']) && $irl_grp['irl_button_link'] !== '') ? $irl_grp['irl_button_link'] : (function_exists('get_field') ? get_field('irl_button_link') : home_url('/irl-gaming'));
+$irl_grp  = ($act_buttons && isset($act_buttons['irl_gaming'])) ? $act_buttons['irl_gaming'] : mindshows_field('irl_gaming');
+$irl_mode = ($irl_grp && isset($irl_grp['irl_button_mode'])) ? $irl_grp['irl_button_mode'] : mindshows_field('irl_button_mode');
+$irl_text = ($irl_grp && isset($irl_grp['irl_button_text']) && $irl_grp['irl_button_text'] !== '') ? $irl_grp['irl_button_text'] : mindshows_field('irl_button_text');
+$irl_link = ($irl_grp && isset($irl_grp['irl_button_link']) && $irl_grp['irl_button_link'] !== '') ? $irl_grp['irl_button_link'] : mindshows_field('irl_button_link');
 
-$jrn_grp       = ($act_buttons && isset($act_buttons['journeys'])) ? $act_buttons['journeys'] : (function_exists('get_field') ? get_field('journeys') : null);
-$journeys_mode = ($jrn_grp && isset($jrn_grp['journeys_button_mode'])) ? $jrn_grp['journeys_button_mode'] : (function_exists('get_field') ? get_field('journeys_button_mode') : 'button');
-$journeys_text = ($jrn_grp && isset($jrn_grp['journeys_button_text']) && $jrn_grp['journeys_button_text'] !== '') ? $jrn_grp['journeys_button_text'] : (function_exists('get_field') ? get_field('journeys_button_text') : 'View More');
-$journeys_link = ($jrn_grp && isset($jrn_grp['journeys_button_link']) && $jrn_grp['journeys_button_link'] !== '') ? $jrn_grp['journeys_button_link'] : (function_exists('get_field') ? get_field('journeys_button_link') : home_url('/journeys'));
+$jrn_grp       = ($act_buttons && isset($act_buttons['journeys'])) ? $act_buttons['journeys'] : mindshows_field('journeys');
+$journeys_mode = ($jrn_grp && isset($jrn_grp['journeys_button_mode'])) ? $jrn_grp['journeys_button_mode'] : mindshows_field('journeys_button_mode');
+$journeys_text = ($jrn_grp && isset($jrn_grp['journeys_button_text']) && $jrn_grp['journeys_button_text'] !== '') ? $jrn_grp['journeys_button_text'] : mindshows_field('journeys_button_text');
+$journeys_link = ($jrn_grp && isset($jrn_grp['journeys_button_link']) && $jrn_grp['journeys_button_link'] !== '') ? $jrn_grp['journeys_button_link'] : mindshows_field('journeys_button_link');
 
-$hero_sec      = function_exists('get_field') ? get_field('hero_section') : null;
-$value_sec     = function_exists('get_field') ? get_field('value_section') : null;
-$services_sec  = function_exists('get_field') ? get_field('services_section') : null;
-$lasertag_sec  = function_exists('get_field') ? get_field('lasertag_section') : null;
-$dev_sec       = function_exists('get_field') ? get_field('development_section') : null;
-$irl_sec       = function_exists('get_field') ? get_field('irl_gaming_section') : null;
-$journeys_sec  = function_exists('get_field') ? get_field('journeys_section') : null;
+$hero_sec      = mindshows_field('hero_section');
+$value_sec     = mindshows_field('value_section');
+$services_sec  = mindshows_field('services_section');
+$lasertag_sec  = mindshows_field('lasertag_section');
+$dev_sec       = mindshows_field('development_section');
+$irl_sec       = mindshows_field('irl_gaming_section');
+$journeys_sec  = mindshows_field('journeys_section');
 
-$hero_desc_0 = ($hero_sec && isset($hero_sec['slide_0_desc']) && $hero_sec['slide_0_desc'] !== '') ? $hero_sec['slide_0_desc'] : (function_exists('get_field') ? get_field('hero_slide_0_desc') : 'Dacă jocurile te-ar ajuta să te înțelegi mai bine? Și dacă abilitățiile pe care le dezvolți în jocuri ar fi utile în viața reală? Dezvoltare personală conștientă înseamnă exerciții, jocuri, sesiuni de debriefing, psihoeducație și activități practice menite să asigure un cadru ideal pentru autocunoaștere, conștientizare și dezvoltare.<br><strong>Potrivit pentru:</strong> școli, licee, tabere, organizații, grupuri de adolescenți, tineri și echipe.');
-$hero_desc_1 = ($hero_sec && isset($hero_sec['slide_1_desc']) && $hero_sec['slide_1_desc'] !== '') ? $hero_sec['slide_1_desc'] : (function_exists('get_field') ? get_field('hero_slide_1_desc') : 'Jocuri în realitate, create cu scenarii originale, roluri, obiective, decor, atmosferă și mecanici de joc adaptabile. IRL Gaming aduce jocurile video în realitate. Intră într-o echipă, ia decizii, negociază, concurează, colaborează și trăiește o poveste pe care nici nu vei știi cum să o povestești.<br><strong>Potrivit pentru:</strong> adolescenți, adulți tineri, tabere, festivaluri, activări de brand, evenimente și comunități.');
-$hero_desc_2 = ($hero_sec && isset($hero_sec['slide_2_desc']) && $hero_sec['slide_2_desc'] !== '') ? $hero_sec['slide_2_desc'] : (function_exists('get_field') ? get_field('hero_slide_2_desc') : 'Concepte, povești și sisteme gamificate pentru tabere, excursii, trasee, aventuri și experiențe tematice. Journeys transformă o călătorie într-o poveste scrisă cu atenție. Creăm concepte, jocuri și programe care sunt unite de o viziune și un obiectiv adaptabile grupului țintă.<br><strong>Potrivit pentru:</strong> copii și adolescenți, tabere, agenții de turism, școli, organizatori de evenimente, proiecte educaționale și parteneri.');
+$hero_desc_0 = ($hero_sec && isset($hero_sec['slide_0_desc']) && $hero_sec['slide_0_desc'] !== '') ? $hero_sec['slide_0_desc'] : (mindshows_field('hero_slide_0_desc') ?? 'Dacă jocurile te-ar ajuta să te înțelegi mai bine? Și dacă abilitățiile pe care le dezvolți în jocuri ar fi utile în viața reală? Dezvoltare personală conștientă înseamnă exerciții, jocuri, sesiuni de debriefing, psihoeducație și activități practice menite să asigure un cadru ideal pentru autocunoaștere, conștientizare și dezvoltare.<br><strong>Potrivit pentru:</strong> școli, licee, tabere, organizații, grupuri de adolescenți, tineri și echipe.');
+$hero_desc_1 = ($hero_sec && isset($hero_sec['slide_1_desc']) && $hero_sec['slide_1_desc'] !== '') ? $hero_sec['slide_1_desc'] : (mindshows_field('hero_slide_1_desc') ?? 'Jocuri în realitate, create cu scenarii originale, roluri, obiective, decor, atmosferă și mecanici de joc adaptabile. IRL Gaming aduce jocurile video în realitate. Intră într-o echipă, ia decizii, negociază, concurează, colaborează și trăiește o poveste pe care nici nu vei știi cum să o povestești.<br><strong>Potrivit pentru:</strong> adolescenți, adulți tineri, tabere, festivaluri, activări de brand, evenimente și comunități.');
+$hero_desc_2 = ($hero_sec && isset($hero_sec['slide_2_desc']) && $hero_sec['slide_2_desc'] !== '') ? $hero_sec['slide_2_desc'] : (mindshows_field('hero_slide_2_desc') ?? 'Concepte, povești și sisteme gamificate pentru tabere, excursii, trasee, aventuri și experiențe tematice. Journeys transformă o călătorie într-o poveste scrisă cu atenție. Creăm concepte, jocuri și programe care sunt unite de o viziune și un obiectiv adaptabile grupului țintă.<br><strong>Potrivit pentru:</strong> copii și adolescenți, tabere, agenții de turism, școli, organizatori de evenimente, proiecte educaționale și parteneri.');
 
-$value_text  = ($value_sec && isset($value_sec['value_text']) && $value_sec['value_text'] !== '') ? $value_sec['value_text'] : (function_exists('get_field') ? get_field('value_section_text') : 'Organizăm <span class="value-highlight">experiențe educaționale</span>, <span class="value-highlight">traininguri interactive</span>, <span class="value-highlight">jocuri imersive</span> și <span class="value-highlight">concepte gamificate</span> pentru adolescenți, tineri, școli, tabere, branduri și organizații.');
+$value_text  = ($value_sec && isset($value_sec['value_text']) && $value_sec['value_text'] !== '') ? $value_sec['value_text'] : (mindshows_field('value_section_text') ?? 'Organizăm <span class="value-highlight">experiențe educaționale</span>, <span class="value-highlight">traininguri interactive</span>, <span class="value-highlight">jocuri imersive</span> și <span class="value-highlight">concepte gamificate</span> pentru adolescenți, tineri, școli, tabere, branduri și organizații.');
 
 $svc_dev_sub  = ($services_sec && isset($services_sec['dev_subtitle']) && $services_sec['dev_subtitle'] !== '') ? $services_sec['dev_subtitle'] : 'Changing the Way We Learn';
 $svc_dev_desc = ($services_sec && isset($services_sec['dev_desc']) && $services_sec['dev_desc'] !== '') ? $services_sec['dev_desc'] : 'Dacă jocurile te-ar ajuta să te înțelegi mai bine? Și dacă abilitățiile pe care le dezvolți în jocuri ar fi utile în viața reală? Dezvoltare personală conștientă înseamnă exerciții, jocuri, sesiuni de debriefing, psihoeducație și activități practice menite să asigure un cadru ideal pentru autocunoaștere, conștientizare și dezvoltare.<br><strong>Potrivit pentru:</strong> școli, licee, tabere, organizații, grupuri de adolescenți, tineri și echipe.';
@@ -65,8 +65,8 @@ $lt_stats   = ($lasertag_sec && !empty($lasertag_sec['stats'])) ? $lasertag_sec[
 $dev_sub         = ($dev_sec && isset($dev_sec['subtitle']) && $dev_sec['subtitle'] !== '') ? $dev_sec['subtitle'] : 'Reshaping the Way We Learn';
 $dev_r_title_1   = ($dev_sec && isset($dev_sec['right_title_1']) && $dev_sec['right_title_1'] !== '') ? $dev_sec['right_title_1'] : 'Dă-ți upgrade la soft skills!';
 $dev_r_desc_1    = ($dev_sec && isset($dev_sec['right_desc_1']) && $dev_sec['right_desc_1'] !== '') ? $dev_sec['right_desc_1'] : 'Traninguri experiențiale, gamificate și livrate cu metode moderne potrivite pentru tineri și echipe care vor să treacă la următorul nivel.';
-$dev_r_title_2   = ($dev_sec && isset($dev_sec['right_title_2']) && $dev_sec['right_title_2'] !== '') ? $dev_sec['right_title_2'] : (function_exists('get_field') ? get_field('right_title_2') : 'MAIN QUEST');
-$dev_r_desc_2    = ($dev_sec && isset($dev_sec['right_desc_2']) && $dev_sec['right_desc_2'] !== '') ? $dev_sec['right_desc_2'] : (function_exists('get_field') ? get_field('right_desc_2') : 'Seria de traininguri principale, de o zi (8 ore) - un „must have” al abilităților și dezvoltării personale.');
+$dev_r_title_2   = ($dev_sec && isset($dev_sec['right_title_2']) && $dev_sec['right_title_2'] !== '') ? $dev_sec['right_title_2'] : (mindshows_field('right_title_2') ?: 'MAIN QUEST');
+$dev_r_desc_2    = ($dev_sec && isset($dev_sec['right_desc_2']) && $dev_sec['right_desc_2'] !== '') ? $dev_sec['right_desc_2'] : (mindshows_field('right_desc_2') ?: 'Seria de traininguri principale, de o zi (8 ore) - un „must have” al abilităților și dezvoltării personale.');
 $dev_tree        = mindshows_get_development_tree();
 $dev_root_title  = $dev_tree['root_title'];
 $dev_root_desc   = $dev_tree['root_desc'];
@@ -162,7 +162,7 @@ function render_branch_nodes( $nodes ) {
             </div>
 
         </div>
-        <button class="home-carousel-nav-next" aria-label="Next slide">
+        <button type="button" class="home-carousel-nav-next" aria-label="Slide-ul urmator">
             <svg width="24" height="40" viewBox="0 0 24 40" fill="none" stroke="rgba(255, 255, 255, 0.4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="4 4 20 20 4 36"></polyline>
             </svg>
@@ -225,15 +225,7 @@ function render_branch_nodes( $nodes ) {
     </section>
 
     <?php
-    $lasertag_url = home_url('/lasertag/');
-    $pages = get_pages(array(
-        'meta_key' => '_wp_page_template',
-        'meta_value' => 'page-lasertag.php',
-        'number' => 1
-    ));
-    if (!empty($pages)) {
-        $lasertag_url = get_permalink($pages[0]->ID);
-    }
+    $lasertag_url = lt_page_id() ? get_permalink(lt_page_id()) : home_url('/lasertag/');
     ?>
     <section class="home-lasertag-section fade-up-element" data-screen-label="Laser Tag">
         <div class="lasertag-home-container">
@@ -284,7 +276,7 @@ function render_branch_nodes( $nodes ) {
                             </div>
                         <?php endif; ?>
                     </div>
-                    <a href="<?php echo esc_url($lasertag_url); ?>" class="lasertag-home-btn"><?php echo esc_html($lt_btn); ?></a>
+                    <a href="<?php echo esc_url($lasertag_url); ?>" class="lasertag-home-btn ms-btn"><?php echo esc_html($lt_btn); ?></a>
                 </div>
             </div>
         </div>
@@ -446,7 +438,7 @@ function render_branch_nodes( $nodes ) {
             </div>
             <?php endif; ?>
 
-            <?php render_activity_element( $irl_mode, $irl_text, $irl_link, 'journeys-home-btn', 'Afla mai Multe', home_url('/irl-gaming') ); ?>
+            <?php render_activity_element( $irl_mode, $irl_text, $irl_link, 'journeys-home-btn ms-btn', 'Afla mai Multe', home_url('/irl-gaming') ); ?>
         </div>
     </section>
 
@@ -467,23 +459,7 @@ function render_branch_nodes( $nodes ) {
             if ( $home_journeys_query->have_posts() ) :
                 $home_journey_cards = array();
                 while ( $home_journeys_query->have_posts() ) : $home_journeys_query->the_post();
-                    $hj_post_id    = get_the_ID();
-                    $hj_card_img   = function_exists('get_field') ? get_field('card_image', $hj_post_id) : null;
-                    if (!$hj_card_img && function_exists('get_field')) {
-                        $hj_card_img = get_field('hero_background_image', $hj_post_id);
-                    }
-                    $hj_card_img_url = $hj_card_img ? $hj_card_img['url'] : get_template_directory_uri() . '/assets/images/bg-journeys.webp';
-                    $hj_subtitle     = function_exists('get_field') ? get_field('hero_top_subtitle', $hj_post_id) : '';
-                    $hj_description  = function_exists('get_field') ? get_field('hero_description', $hj_post_id) : '';
-                    $hj_clean_desc   = $hj_description ? strip_tags($hj_description) : '';
-
-                    $home_journey_cards[] = array(
-                        'title'       => get_the_title(),
-                        'permalink'   => get_permalink(),
-                        'image_url'   => $hj_card_img_url,
-                        'subtitle'    => $hj_subtitle,
-                        'description' => $hj_clean_desc,
-                    );
+                    $home_journey_cards[] = mindshows_journey_card_data(get_the_ID());
                 endwhile;
                 wp_reset_postdata();
             ?>
@@ -510,7 +486,7 @@ function render_branch_nodes( $nodes ) {
 
             </div>
 
-            <?php render_activity_element( $journeys_mode, $journeys_text ? $journeys_text : 'View More', $journeys_link, 'journeys-home-btn', 'Află Mai Multe', home_url('/journeys') ); ?>
+            <?php render_activity_element( $journeys_mode, $journeys_text ? $journeys_text : 'View More', $journeys_link, 'journeys-home-btn ms-btn', 'Află Mai Multe', home_url('/journeys') ); ?>
 
             <?php else : ?>
             <div class="journeys-home-placeholder"><span>Coming Soon</span></div>
@@ -519,15 +495,6 @@ function render_branch_nodes( $nodes ) {
         </div>
     </section>
 
-    <?php /*
-    <section class="home-team-section fade-up-element" style="display: none;">
-        <div class="team-container">
-            <h2 class="team-title">Meet the <br class="team-title-br">Team</h2>
-            <p class="team-description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation</p>
-            <a href="/team" class="btn-team">Afla Mai Multe</a>
-        </div>
-    </section>
-    */ ?>
 </main>
 
 <?php get_footer(); ?>

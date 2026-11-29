@@ -2,27 +2,26 @@
 
 <?php 
 while ( have_posts() ) : the_post(); 
-    $hero_logo = function_exists('get_field') ? get_field('hero_logo') : null;
-    $font_choice = function_exists('get_field') ? get_field('hero_title_font') : "'Brother 1816', 'Outfit', sans-serif";
-    if ( function_exists('get_field') ) {
-        if ( get_field('custom_color_1') ) { $c1 = get_field('custom_color_1'); }
-        if ( get_field('custom_color_2') ) { $c2 = get_field('custom_color_2'); }
-        if ( get_field('custom_color_3') ) { $c3 = get_field('custom_color_3'); }
-        if ( get_field('custom_color_4') ) { $c4 = get_field('custom_color_4'); }
-        if ( get_field('custom_color_5') ) { $c5 = get_field('custom_color_5'); }
+    $post_id   = get_the_ID();
+    $hero_logo = mindshows_field('hero_logo');
+    $font_choice = mindshows_journey_font();
+    $color_defaults = array(1 => '#FFFFFF', 2 => '#FFFFFF', 3 => '#4B2A89', 4 => '#6C3FC5', 5 => '#1A1A1A');
+    $colors = array();
+    foreach ($color_defaults as $i => $default) {
+        $colors[$i] = sanitize_hex_color((string) mindshows_field('custom_color_' . $i)) ?: $default;
     }
-    $hero_image = function_exists('get_field') ? get_field('hero_background_image') : null;
-    $hero_image_url = $hero_image ? $hero_image['url'] : '';
-    $hero_subtitle = function_exists('get_field') ? get_field('hero_subtitle') : '';
-    $hero_description = function_exists('get_field') ? get_field('hero_description') : '';
-    $hero_top_subtitle = function_exists('get_field') ? get_field('hero_top_subtitle') : '';
+    $hero_image = mindshows_field('hero_background_image');
+    $hero_image_url = mindshows_acf_image_url($hero_image);
+    $hero_subtitle = mindshows_field('hero_subtitle') ?? '';
+    $hero_description = mindshows_field('hero_description') ?? '';
+    $hero_top_subtitle = mindshows_field('hero_top_subtitle') ?? '';
 
-    $kp_icon = function_exists('get_field') ? get_field('keypoints_icon') : null;
+    $kp_icon = mindshows_field('keypoints_icon');
     $raw_keypoints = [
-        function_exists('get_field') ? get_field('kp_1') : null,
-        function_exists('get_field') ? get_field('kp_2') : null,
-        function_exists('get_field') ? get_field('kp_3') : null,
-        function_exists('get_field') ? get_field('kp_4') : null,
+        mindshows_field('kp_1'),
+        mindshows_field('kp_2'),
+        mindshows_field('kp_3'),
+        mindshows_field('kp_4'),
     ];
     $kp_defaults = [
         ['title' => 'Title', 'description' => 'Description'],
@@ -36,62 +35,53 @@ while ( have_posts() ) : the_post();
         else { $final_keypoints[] = $kp_defaults[$index]; }
     }
 
-    $contact_title = function_exists('get_field') ? get_field('contact_title') : 'Title';
+    $contact_title = mindshows_field('contact_title') ?? 'Title';
     
     $packages = [];
     for($i = 1; $i <= 3; $i++) {
-        $grp = function_exists('get_field') ? get_field('package_' . $i) : null;
+        $grp = mindshows_field('package_' . $i);
         
         $default_persons = $i; 
         $default_price = ($i * 1000) + 500;
         
-        $bg_img_url = '';
-        if ($grp && !empty($grp['bg_image'])) {
-            if (is_array($grp['bg_image']) && isset($grp['bg_image']['url'])) {
-                $bg_img_url = $grp['bg_image']['url'];
-            } elseif (is_string($grp['bg_image'])) {
-                $bg_img_url = $grp['bg_image'];
-            } elseif (is_numeric($grp['bg_image'])) {
-                $bg_img_url = wp_get_attachment_image_url($grp['bg_image'], 'full');
-            }
-        }
+        $bg_img_url = !empty($grp['bg_image']) ? mindshows_acf_image_url($grp['bg_image']) : '';
         
         $packages[] = [
             'id'       => $i,
-            'persons'  => $grp ? $grp['persons'] : $default_persons,
-            'benefits' => $grp ? $grp['benefits'] : '',
-            'price'    => $grp ? $grp['price'] : $default_price,
+            'persons'  => !empty($grp['persons']) ? $grp['persons'] : $default_persons,
+            'benefits' => !empty($grp['benefits']) ? $grp['benefits'] : '',
+            'price'    => !empty($grp['price']) ? $grp['price'] : $default_price,
             'bg_image' => $bg_img_url,
         ];
     }
     
     $cf7_shortcode = '[contact-form-7 id="27c1c4f" title="Journey Contact"]'; 
 
-    $banner_desktop = function_exists('get_field') ? get_field('banner_image_desktop') : null;
-    $banner_mobile  = function_exists('get_field') ? get_field('banner_image_mobile') : null;
+    $banner_desktop = mindshows_field('banner_image_desktop');
+    $banner_mobile  = mindshows_field('banner_image_mobile');
 
-    $bg_desktop_url = $banner_desktop ? $banner_desktop['url'] : ($banner_mobile ? $banner_mobile['url'] : '');
-    $bg_mobile_url  = $banner_mobile ? $banner_mobile['url'] : $bg_desktop_url;
-    $banner_text       = trim((string) get_field('banner_text'));
-    $banner_text_color = sanitize_hex_color((string) get_field('banner_text_color')) ?: '#4B2A89';
-    $banner_bg_color   = sanitize_hex_color((string) get_field('banner_bg_color')) ?: '#000000';
+    $bg_desktop_url = mindshows_acf_image_url($banner_desktop) ?: mindshows_acf_image_url($banner_mobile);
+    $bg_mobile_url  = mindshows_acf_image_url($banner_mobile) ?: $bg_desktop_url;
+    $banner_text       = trim((string) mindshows_field('banner_text'));
+    $banner_text_color = sanitize_hex_color((string) mindshows_field('banner_text_color')) ?: '#4B2A89';
+    $banner_bg_color   = sanitize_hex_color((string) mindshows_field('banner_bg_color')) ?: '#000000';
 
-    $obiective_title_text = function_exists('get_field') ? get_field('obiective_section_title') : '';
+    $obiective_title_text = mindshows_field('obiective_section_title') ?? '';
     $display_obiective_title = $obiective_title_text ? $obiective_title_text : 'Title';
-    $obiective_icon = function_exists('get_field') ? get_field('obiective_shared_icon') : null;
-    $obiective_icon_url = $obiective_icon ? $obiective_icon['url'] : '';
-    $obiective_text_bottom = function_exists('get_field') ? get_field('obiective_bottom_text') : 'Description';
+    $obiective_icon = mindshows_field('obiective_shared_icon');
+    $obiective_icon_url = mindshows_acf_image_url($obiective_icon);
+    $obiective_text_bottom = mindshows_field('obiective_bottom_text') ?? 'Description';
 
     $obiective_items = [];
     for ($i = 1; $i <= 6; $i++) {
-        $obj_data = function_exists('get_field') ? get_field('obiectiv_' . $i) : null;
+        $obj_data = mindshows_field('obiectiv_' . $i);
         $obiective_items[] = [
             'title' => $obj_data ? $obj_data['title'] : 'Title',
             'desc'  => $obj_data ? $obj_data['description'] : 'Decription',
         ];
     }
 
-    $unic_title_text = function_exists('get_field') ? get_field('unic_section_title') : '';
+    $unic_title_text = mindshows_field('unic_section_title') ?? '';
     $display_unic_title = $unic_title_text ? $unic_title_text : 'Title';
 
     $unic_cards = [];
@@ -103,23 +93,9 @@ while ( have_posts() ) : the_post();
     ];
 
     for ($i = 1; $i <= 3; $i++) {
-        $card_data = function_exists('get_field') ? get_field('unic_card_' . $i) : null;
+        $card_data = mindshows_field('unic_card_' . $i);
         
-        $img_url = '';
-        
-        if ($card_data && !empty($card_data['image'])) {
-            if (is_array($card_data['image']) && isset($card_data['image']['url'])) {
-                $img_url = $card_data['image']['url'];
-            } 
-
-            elseif (is_string($card_data['image'])) {
-                $img_url = $card_data['image'];
-            } 
-
-            elseif (is_numeric($card_data['image'])) {
-                $img_url = wp_get_attachment_image_url($card_data['image'], 'full');
-            }
-        }
+        $img_url = !empty($card_data['image']) ? mindshows_acf_image_url($card_data['image']) : '';
         
 
         if (empty($img_url)) {
@@ -133,23 +109,14 @@ while ( have_posts() ) : the_post();
         ];
     }
 
-    $info_title = function_exists('get_field') ? get_field('info_section_title') : '';
+    $info_title = mindshows_field('info_section_title') ?? '';
 
 
     $info_rows = [];
     for ($i = 1; $i <= 2; $i++) {
-        $row_data = function_exists('get_field') ? get_field('info_row_' . $i) : null;
+        $row_data = mindshows_field('info_row_' . $i);
         
-        $img_url = '';
-        if ($row_data && !empty($row_data['image'])) {
-            if (is_array($row_data['image']) && isset($row_data['image']['url'])) {
-                $img_url = $row_data['image']['url'];
-            } elseif (is_string($row_data['image'])) {
-                $img_url = $row_data['image'];
-            } elseif (is_numeric($row_data['image'])) {
-                $img_url = wp_get_attachment_image_url($row_data['image'], 'full');
-            }
-        }
+        $img_url = !empty($row_data['image']) ? mindshows_acf_image_url($row_data['image']) : '';
         
 
         if (empty($img_url)) {
@@ -162,23 +129,14 @@ while ( have_posts() ) : the_post();
         ];
     }
 
-    $bucuram_title = function_exists('get_field') ? get_field('ne_bucuram_title') : '';
+    $bucuram_title = mindshows_field('ne_bucuram_title') ?? '';
     
 
     $bucuram_tabs = [];
     for ($i = 1; $i <= 3; $i++) {
-        $tab_data = function_exists('get_field') ? get_field('ne_bucuram_tab_' . $i) : null;
+        $tab_data = mindshows_field('ne_bucuram_tab_' . $i);
         
-        $img_url = '';
-        if ($tab_data && !empty($tab_data['image'])) {
-            if (is_array($tab_data['image']) && isset($tab_data['image']['url'])) {
-                $img_url = $tab_data['image']['url'];
-            } elseif (is_string($tab_data['image'])) {
-                $img_url = $tab_data['image'];
-            } elseif (is_numeric($tab_data['image'])) {
-                $img_url = wp_get_attachment_image_url($tab_data['image'], 'full');
-            }
-        }
+        $img_url = !empty($tab_data['image']) ? mindshows_acf_image_url($tab_data['image']) : '';
         
 
         if (empty($img_url)) {
@@ -193,117 +151,60 @@ while ( have_posts() ) : the_post();
         ];
     }
 
-    $oferta_title = function_exists('get_field') ? get_field('oferta_section_title') : '';
+    $oferta_title = mindshows_field('oferta_section_title') ?? '';
     
 
     $oferta_items = [];
     for ($i = 1; $i <= 7; $i++) {
-        $item_data = function_exists('get_field') ? get_field('oferta_item_' . $i) : null;
+        $item_data = mindshows_field('oferta_item_' . $i);
         $oferta_items[] = [
             'title' => ($item_data && !empty($item_data['title'])) ? $item_data['title'] : 'Title',
             'desc'  => ($item_data && !empty($item_data['description'])) ? $item_data['description'] : 'Description',
         ];
     }
 
-    $dispo_title = function_exists('get_field') ? get_field('disponibilitate_title') : 'Title';
+    $dispo_title = mindshows_field('disponibilitate_title') ?? 'Title';
     
-    $dispo_image_data = function_exists('get_field') ? get_field('disponibilitate_image') : null;
-    $dispo_img_url = 'https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=800&auto=format&fit=crop';
-    if ($dispo_image_data) {
-        if (is_array($dispo_image_data) && isset($dispo_image_data['url'])) {
-            $dispo_img_url = $dispo_image_data['url'];
-        } elseif (is_string($dispo_image_data)) {
-            $dispo_img_url = $dispo_image_data;
-        } elseif (is_numeric($dispo_image_data)) {
-            $dispo_img_url = wp_get_attachment_image_url($dispo_image_data, 'full');
-        }
-    }
+    $dispo_image_data = mindshows_field('disponibilitate_image');
+    $dispo_img_url = mindshows_acf_image_url($dispo_image_data, 'https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=800&auto=format&fit=crop');
 
-    $raw_series_text = function_exists('get_field') ? get_field('camp_series_list') : '';
-    $parsed_series = [];
-    
-    if($raw_series_text) {
-        $lines = explode("\n", $raw_series_text);
-        foreach($lines as $line) {
-            $line = trim($line);
-            if(empty($line)) continue;
+    $raw_series_text = mindshows_field('camp_series_list') ?? '';
+    $parsed_series = mindshows_parse_camp_series($raw_series_text);
 
-            $parts = explode('|', $line);
-            $name = trim($parts[0]);
-            
-            $occupied = 0;
-            $total = 1;
-            
-            if(count($parts) > 1) {
-                $capacity_str = trim($parts[1]);
-                $cap_parts = explode('/', $capacity_str);
-                if(count($cap_parts) == 2) {
-                    $occupied = intval(trim($cap_parts[0]));
-                    $total = intval(trim($cap_parts[1]));
-                }
-            }
+    $gal_title = mindshows_field('gallery_title') ?? '';
+    $gal_desc = mindshows_field('gallery_description') ?? '';
+    $gal_images = mindshows_field('gallery_images');
 
-            if($total <= 0) $total = 1; 
-            $percent = ($occupied / $total) * 100;
-            if($percent > 100) $percent = 100;
+    $prog_title = mindshows_field('program_title') ?? '';
+    $prog_images = mindshows_field('program_images');
 
-            if ($percent < 50) {
-                $color = '#90FB8A';
-            } elseif ($percent < 85) {
-                $color = '#FBE18A';
-            } elseif ($percent < 100) {
-                $color = '#FF4F4F';
-            } else {
-                $color = '#6F7482';
-            }
+    $excursii_title = mindshows_field('excursii_title') ?? '';
+    $excursii_main_image = mindshows_field('excursii_main_image');
+    $excursii_mobile_image = mindshows_field('excursii_mobile_image');
 
-            $parsed_series[] = [
-                'name'    => $name,
-                'percent' => $percent,
-                'color'   => $color
-            ];
-        }
-    }
-
-    $show_gallery = function_exists('get_field') ? get_field('show_gallery_section') : false;
-    $gal_title = function_exists('get_field') ? get_field('gallery_title') : '';
-    $gal_desc = function_exists('get_field') ? get_field('gallery_description') : '';
-    $gal_images = function_exists('get_field') ? get_field('gallery_images') : null;
-
-    $show_program = function_exists('get_field') ? get_field('show_program_section') : false;
-    $prog_title = function_exists('get_field') ? get_field('program_title') : '';
-    $prog_images = function_exists('get_field') ? get_field('program_images') : null;
-
-    $show_excursii = function_exists('get_field') ? get_field('show_excursii_section') : false;
-    $excursii_title = function_exists('get_field') ? get_field('excursii_title') : '';
-    $excursii_main_image = function_exists('get_field') ? get_field('excursii_main_image') : null;
-    $excursii_mobile_image = function_exists('get_field') ? get_field('excursii_mobile_image') : null;
-
-    $show_keypoints = get_field('show_keypoints', $post_id);
-    $show_banner = get_field('show_banner', $post_id);
-    $show_obiective = get_field('show_obiective', $post_id);
-    $show_unic = get_field('show_unic', $post_id);
-    $show_info = get_field('show_info', $post_id);
-    $show_bucuram = get_field('show_bucuram', $post_id);
-    $show_oferta = get_field('show_oferta', $post_id);
-    $show_disponibilitate = get_field('show_disponibilitate', $post_id);
-    $show_contact = get_field('show_contact', $post_id);
-    $show_contact2 = get_field('show_contact2', $post_id);
+    $show = function ($name) use ($post_id) {
+        $value = mindshows_field($name, $post_id);
+        return $value === null ? true : (bool) $value;
+    };
+    $show_keypoints       = $show('show_keypoints');
+    $show_banner          = $show('show_banner');
+    $show_obiective       = $show('show_obiective');
+    $show_unic            = $show('show_unic');
+    $show_info            = $show('show_info');
+    $show_bucuram         = $show('show_bucuram');
+    $show_oferta          = $show('show_oferta');
+    $show_disponibilitate = $show('show_disponibilitate');
+    $show_contact         = $show('show_contact');
+    $show_contact2        = $show('show_contact2');
+    $series_array = wp_list_pluck($parsed_series, 'line');
+    $show_gallery  = $show('show_gallery_section') && !empty($gal_images);
+    $show_program  = $show('show_program_section') && !empty($prog_images);
+    $show_excursii = $show('show_excursii_section') && (!empty($excursii_main_image) || !empty($excursii_mobile_image));
 
     $excursii_cards = [];
     for ($i = 1; $i <= 3; $i++) {
-        $card_data = function_exists('get_field') ? get_field('excursii_card_' . $i) : null;
-        $img_url = '';
-        
-        if ($card_data && !empty($card_data['image'])) {
-            if (is_array($card_data['image']) && isset($card_data['image']['url'])) {
-                $img_url = $card_data['image']['url'];
-            } elseif (is_string($card_data['image'])) {
-                $img_url = $card_data['image'];
-            } elseif (is_numeric($card_data['image'])) {
-                $img_url = wp_get_attachment_image_url($card_data['image'], 'full');
-            }
-        }
+        $card_data = mindshows_field('excursii_card_' . $i);
+        $img_url = !empty($card_data['image']) ? mindshows_acf_image_url($card_data['image']) : '';
         
         $excursii_cards[] = [
             'image' => $img_url,
@@ -316,11 +217,11 @@ while ( have_posts() ) : the_post();
     <style>
         :root {
             --title-font: <?php echo $font_choice; ?>;
-            --c1: <?php echo esc_attr($c1); ?>;
-            --c2: <?php echo esc_attr($c2); ?>;
-            --c3: <?php echo esc_attr($c3); ?>;
-            --c4: <?php echo esc_attr($c4); ?>;
-            --c5: <?php echo esc_attr($c5); ?>;
+            --c1: <?php echo esc_attr($colors[1]); ?>;
+            --c2: <?php echo esc_attr($colors[2]); ?>;
+            --c3: <?php echo esc_attr($colors[3]); ?>;
+            --c4: <?php echo esc_attr($colors[4]); ?>;
+            --c5: <?php echo esc_attr($colors[5]); ?>;
         }
     </style>
 
@@ -328,8 +229,8 @@ while ( have_posts() ) : the_post();
     <div class="journey-hero-wrapper">
         <div class="hero-title-component">
             <div class="hero-main-heading-row">
-                <?php if( !empty($hero_logo) ): ?>
-                    <div class="hero-logo-icon"><img src="<?php echo esc_url($hero_logo['url']); ?>" alt="<?php echo esc_attr(get_the_title()); ?> Logo" /></div>
+                <?php if (mindshows_acf_image_url($hero_logo)) : ?>
+                    <div class="hero-logo-icon"><img src="<?php echo esc_url(mindshows_acf_image_url($hero_logo)); ?>" alt="<?php echo esc_attr(get_the_title()); ?> Logo" /></div>
                 <?php endif; ?>
                 <h1 class="hero-dynamic-title"><?php the_title(); ?></h1>
             </div>
@@ -344,7 +245,9 @@ while ( have_posts() ) : the_post();
         <div class="hero-content-block">
             <?php if($hero_subtitle): ?><h2 class="hero-subtitle"><?php echo esc_html($hero_subtitle); ?></h2><?php endif; ?>
             <?php if($hero_description): ?><p class="hero-description"><?php echo wp_kses_post($hero_description); ?></p><?php endif; ?>
-            <a href="#signup" class="hero-cta-btn">Pachete Disponibile</a>
+            <?php if ($show_contact || $show_contact2) : ?>
+            <a href="<?php echo $show_contact ? '#signup' : '#signup-2'; ?>" class="hero-cta-btn">Pachete Disponibile</a>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -354,7 +257,7 @@ while ( have_posts() ) : the_post();
                 <?php $delay = 0; foreach($final_keypoints as $kp): $delay += 0.2; ?>
                     <div class="keypoint-card" style="--anim-delay: <?php echo $delay; ?>s">
                         <div class="kp-icon">
-                            <?php if($kp_icon): ?><img src="<?php echo esc_url($kp_icon['url']); ?>" alt="<?php echo esc_attr($kp['title']); ?>"><?php else: ?>
+                            <?php if (mindshows_acf_image_url($kp_icon)) : ?><img src="<?php echo esc_url(mindshows_acf_image_url($kp_icon)); ?>" alt="<?php echo esc_attr($kp['title']); ?>"><?php else: ?>
                                 <svg width="88" height="88" viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M44 0L56 32L88 44L56 56L44 88L32 56L0 44L32 32L44 0Z" fill="white"/><circle cx="44" cy="44" r="30" stroke="white" stroke-width="1"/></svg>
                             <?php endif; ?>
                         </div>
@@ -459,28 +362,28 @@ while ( have_posts() ) : the_post();
             <div class="gallery-track">
                 <?php foreach( $gal_images as $index => $image ): ?>
                     <div class="gallery-slide" data-index="<?php echo $index; ?>">
-                        <img src="<?php echo esc_url($image['url']); ?>" alt="<?php echo esc_attr(mindshows_img_alt($image, get_the_title())); ?>" loading="lazy" />
+                        <img src="<?php echo esc_url(mindshows_acf_image_url($image)); ?>" alt="<?php echo esc_attr(mindshows_img_alt($image, get_the_title())); ?>" loading="lazy" />
                     </div>
                 <?php endforeach; ?>
             </div>
             
             <div class="gallery-controls">
-                <button class="gallery-nav-btn prev-btn" aria-label="Previous image">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <g id="Arrow Left">
-                        <path id="Vector 10" d="M16.5 3L7.5 12L16.5 21" stroke="#BDBDBD" stroke-width="2"/>
+                <button type="button" class="gallery-nav-btn prev-btn" aria-label="Imaginea anterioara">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g>
+                        <path d="M16.5 3L7.5 12L16.5 21" stroke="#BDBDBD" stroke-width="2"/>
                         </g>
                     </svg>
                 </button>
                 <div class="gallery-dots">
                     <?php foreach( $gal_images as $index => $image ): ?>
-                        <div class="gallery-dot" data-index="<?php echo $index; ?>"></div>
+                        <button type="button" class="gallery-dot" data-index="<?php echo $index; ?>" aria-label="Imaginea <?php echo $index + 1; ?>"></button>
                     <?php endforeach; ?>
                 </div>
-                <button class="gallery-nav-btn next-btn" aria-label="Next image">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <g id="Arrow Right">
-                        <path id="Vector 10" d="M7.5 21L16.5 12L7.5 3" stroke="#BDBDBD" stroke-width="2"/>
+                <button type="button" class="gallery-nav-btn next-btn" aria-label="Imaginea urmatoare">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g>
+                        <path d="M7.5 21L16.5 12L7.5 3" stroke="#BDBDBD" stroke-width="2"/>
                         </g>
                     </svg>
                 </button>
@@ -597,13 +500,13 @@ while ( have_posts() ) : the_post();
                 <div class="excursii-main-img-wrapper">
                     
                     <?php if($excursii_main_image): 
-                        $main_img_url = is_array($excursii_main_image) ? $excursii_main_image['url'] : (is_string($excursii_main_image) ? $excursii_main_image : wp_get_attachment_image_url($excursii_main_image, 'full'));
+                        $main_img_url = mindshows_acf_image_url($excursii_main_image);
                     ?>
                         <img src="<?php echo esc_url($main_img_url); ?>" alt="<?php echo esc_attr(mindshows_img_alt($excursii_main_image)); ?>" class="excursii-main-img excursii-img-desktop" loading="lazy" />
                     <?php endif; ?>
                     
                     <?php if($excursii_mobile_image): 
-                        $mob_img_url = is_array($excursii_mobile_image) ? $excursii_mobile_image['url'] : (is_string($excursii_mobile_image) ? $excursii_mobile_image : wp_get_attachment_image_url($excursii_mobile_image, 'full'));
+                        $mob_img_url = mindshows_acf_image_url($excursii_mobile_image);
                     ?>
                         <img src="<?php echo esc_url($mob_img_url); ?>" alt="<?php echo esc_attr(mindshows_img_alt($excursii_mobile_image)); ?>" class="excursii-main-img excursii-img-mobile" loading="lazy" />
                     <?php endif; ?>
@@ -646,28 +549,28 @@ while ( have_posts() ) : the_post();
             <div class="program-track">
                 <?php foreach( $prog_images as $index => $image ): ?>
                     <div class="program-slide" data-index="<?php echo $index; ?>">
-                        <img src="<?php echo esc_url($image['url']); ?>" alt="<?php echo esc_attr(mindshows_img_alt($image, get_the_title())); ?>" loading="lazy" />
+                        <img src="<?php echo esc_url(mindshows_acf_image_url($image)); ?>" alt="<?php echo esc_attr(mindshows_img_alt($image, get_the_title())); ?>" loading="lazy" />
                     </div>
                 <?php endforeach; ?>
             </div>
             
             <div class="program-controls">
-                <button class="program-nav-btn prev-btn" aria-label="Previous image">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <g id="Arrow Left">
-                        <path id="Vector 10" d="M16.5 3L7.5 12L16.5 21" stroke="#BDBDBD" stroke-width="2"/>
+                <button type="button" class="program-nav-btn prev-btn" aria-label="Imaginea anterioara">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g>
+                        <path d="M16.5 3L7.5 12L16.5 21" stroke="#BDBDBD" stroke-width="2"/>
                         </g>
                     </svg>
                 </button>
                 <div class="program-dots">
                     <?php foreach( $prog_images as $index => $image ): ?>
-                        <div class="program-dot" data-index="<?php echo $index; ?>"></div>
+                        <button type="button" class="program-dot" data-index="<?php echo $index; ?>" aria-label="Imaginea <?php echo $index + 1; ?>"></button>
                     <?php endforeach; ?>
                 </div>
-                <button class="program-nav-btn next-btn" aria-label="Next image">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <g id="Arrow Right">
-                        <path id="Vector 10" d="M7.5 21L16.5 12L7.5 3" stroke="#BDBDBD" stroke-width="2"/>
+                <button type="button" class="program-nav-btn next-btn" aria-label="Imaginea urmatoare">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g>
+                        <path d="M7.5 21L16.5 12L7.5 3" stroke="#BDBDBD" stroke-width="2"/>
                         </g>
                     </svg>
                 </button>
@@ -803,19 +706,7 @@ while ( have_posts() ) : the_post();
                     <div class="contact-form-container">
                         <h3 class="form-section-title">INSCRIE-TE ACUM</h3>
                         
-                        <?php 
-                        $series_text = get_field('camp_series_list');
-                        $series_array = array();
-                        if($series_text) {
-                            $lines = explode("\n", $series_text);
-                            foreach($lines as $line) {
-                                $line = trim($line);
-                                if(!empty($line)) {
-                                    $series_array[] = $line;
-                                }
-                            }
-                        }
-
+                        <?php
                         $dropdown_packages = [];
                         foreach ($packages as $pkg) {
                             $count = intval($pkg['persons']);
@@ -823,9 +714,9 @@ while ( have_posts() ) : the_post();
                             $dropdown_packages[] = $count . ' ' . $label;
                         }
                         ?>
-                        <div id="acf-package-data" data-packages='<?php echo esc_attr(json_encode($dropdown_packages)); ?>' style="display:none;"></div>
+                        <div class="acf-package-data" data-packages='<?php echo esc_attr(wp_json_encode($dropdown_packages)); ?>' hidden></div>
                         
-                        <div id="acf-camp-series-data" data-series='<?php echo esc_attr(json_encode($series_array)); ?>' style="display:none;"></div>
+                        <div class="acf-camp-series-data" data-series='<?php echo esc_attr(wp_json_encode($series_array)); ?>' hidden></div>
 
                         <?php echo do_shortcode($cf7_shortcode); ?>
                     </div>
@@ -836,29 +727,15 @@ while ( have_posts() ) : the_post();
     <?php endif; ?>
 
     <?php if ($show_contact2) : ?>
-        <div class="contact2-section" id="signup">
+        <div class="contact2-section" id="signup-2">
             <div class="contact-form-container">
                 <h3 class="form-section-title">INSCRIE-TE ACUM</h3>
                 
-                <?php 
-                $series_text = get_field('camp_series_list');
-                $series_array = array();
-                if($series_text) {
-                    $lines = explode("\n", $series_text);
-                    foreach($lines as $line) {
-                        $line = trim($line);
-                        if(!empty($line)) {
-                            $series_array[] = $line;
-                        }
-                    }
-                }
-                ?>
-                
-                <div id="acf-camp-series-data" data-series='<?php echo esc_attr(json_encode($series_array)); ?>' style="display:none;"></div>
+                <div class="acf-camp-series-data" data-series='<?php echo esc_attr(wp_json_encode($series_array)); ?>' hidden></div>
 
                 <?php echo do_shortcode('[contact-form-7 id="5cda477" title="Journey Contact 2"]'); ?>
             </div>
-        </section>
+        </div>
     <?php endif; ?>
 
     <div class="container"><div class="content"><?php the_content(); ?></div></div>

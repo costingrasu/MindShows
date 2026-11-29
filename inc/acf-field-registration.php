@@ -6,6 +6,14 @@
 
 if (!defined('ABSPATH')) exit;
 
+function mindshows_header_button() {
+    $front = (int) get_option('page_on_front');
+    $btn   = $front ? mindshows_field('header_button', $front) : null;
+    $text  = (is_array($btn) && !empty($btn['text'])) ? $btn['text'] : 'Sign Up';
+    $link  = (is_array($btn) && !empty($btn['link'])) ? $btn['link'] : '/journeys/';
+    return array('text' => $text, 'link' => strpos($link, '/') === 0 ? home_url($link) : $link);
+}
+
 function mindshows_register_acf_fields() {
     if (!function_exists('acf_add_local_field_group')) return;
 
@@ -13,6 +21,18 @@ function mindshows_register_acf_fields() {
         'key' => 'group_fp_fields',
         'title' => 'Homepage Fields',
         'fields' => array(
+            array(
+                'key' => 'field_fp_header_btn',
+                'label' => 'Header Button (all pages)',
+                'name' => 'header_button',
+                'type' => 'group',
+                'layout' => 'block',
+                'instructions' => 'Butonul din dreapta sus al meniului, pe toate paginile.',
+                'sub_fields' => array(
+                    array('key' => 'field_fp_header_btn_text', 'label' => 'Button Text', 'name' => 'text', 'type' => 'text', 'default_value' => 'Sign Up'),
+                    array('key' => 'field_fp_header_btn_link', 'label' => 'Button Link', 'name' => 'link', 'type' => 'text', 'default_value' => '/journeys/', 'instructions' => 'Link relativ (ex. /journeys/) sau complet (https://...).'),
+                ),
+            ),
             array(
                 'key' => 'field_fp_activity_buttons',
                 'label' => 'Activity Buttons',
@@ -682,6 +702,7 @@ function mindshows_register_acf_fields() {
                     array('key' => 'field_lt_book_sub2', 'label' => 'Subtitle 2', 'name' => 'sub_2', 'type' => 'textarea', 'default_value' => 'You can find us inside LUN.R Camping, the official camping of Beach, Please! and Nibiru, at Strada Emil Costinescu 67, Costinești.'),
                     array('key' => 'field_lt_book_dir_t', 'label' => 'Directions Text', 'name' => 'directions_text', 'type' => 'text', 'default_value' => 'Get directions'),
                     array('key' => 'field_lt_book_dir_l', 'label' => 'Directions Link', 'name' => 'directions_link', 'type' => 'text', 'default_value' => 'https://maps.app.goo.gl/8oh4P3cJqsfUxjD7A'),
+                    array('key' => 'field_lt_book_location', 'label' => 'Location name (used in booking emails)', 'name' => 'location_name', 'type' => 'text', 'default_value' => 'Costinești'),
                 ),
             ),
         ),
@@ -2259,7 +2280,7 @@ function mindshows_register_acf_fields() {
 				'id' => '',
 			),
 			'message' => '',
-			'default_value' => 0,
+			'default_value' => 1,
 			'allow_in_bindings' => 0,
 			'ui' => 0,
 			'ui_on_text' => '',
@@ -2636,7 +2657,7 @@ function mindshows_register_acf_fields() {
 				'id' => '',
 			),
 			'message' => '',
-			'default_value' => 0,
+			'default_value' => 1,
 			'allow_in_bindings' => 0,
 			'ui' => 0,
 			'ui_on_text' => '',
@@ -4369,7 +4390,7 @@ function mindshows_register_acf_fields() {
 				'id' => '',
 			),
 			'message' => '',
-			'default_value' => 0,
+			'default_value' => 1,
 			'allow_in_bindings' => 0,
 			'ui' => 0,
 			'ui_on_text' => '',

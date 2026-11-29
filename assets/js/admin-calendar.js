@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function() {
             xhr.onerror = function() {
                 failureCallback();
             };
-            xhr.send('action=lt_get_calendar_bookings');
+            xhr.send('action=lt_get_calendar_bookings&start=' + encodeURIComponent(info.startStr.slice(0, 10)) + '&end=' + encodeURIComponent(info.endStr.slice(0, 10)));
         },
         eventClick: function(info) {
             if (info.event.url) {

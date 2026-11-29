@@ -47,38 +47,12 @@ function mindshows_add_dev_sessions_meta_box() {
 add_action('add_meta_boxes', 'mindshows_add_dev_sessions_meta_box');
 
 function mindshows_render_dev_sessions_meta_box($post) {
-    wp_nonce_field('dev_sessions_meta_nonce', 'dev_sessions_nonce');
 
     $is_irl = $post->post_type === 'irl_gaming';
     $default_title = get_the_title($post->ID) ?: ($is_irl ? '' : 'Modul 1 Dezvoltare');
     $sessions_data = get_post_meta($post->ID, '_dev_sessions', true);
-    if ($is_irl && (!is_array($sessions_data) || empty($sessions_data))) {
-        $sessions_data = array('locations' => array('Constanta'), 'sessions' => array('Constanta' => array()));
-    }
     if (!is_array($sessions_data) || empty($sessions_data)) {
-        $sessions_data = array(
-            'locations' => array('Constanta', 'Bucuresti'),
-            'sessions'  => array(
-                'Constanta' => array(
-                    array(
-                        'year'  => intval(date('Y')),
-                        'month' => intval(date('n')) - 1,
-                        'days'  => array(10, 11),
-                        'time'  => '9:00 - 17:00',
-                        'title' => get_the_title($post->ID) ?: 'Modul 1 Dezvoltare',
-                    ),
-                ),
-                'Bucuresti' => array(
-                    array(
-                        'year'  => intval(date('Y')),
-                        'month' => intval(date('n')) - 1,
-                        'days'  => array(17, 18),
-                        'time'  => '9:00 - 17:00',
-                        'title' => get_the_title($post->ID) ?: 'Modul 1 Dezvoltare',
-                    ),
-                ),
-            ),
-        );
+        $sessions_data = array('locations' => array('Constanta'), 'sessions' => array('Constanta' => array()));
     }
     ?>
     <div id="dev-sessions-meta-app" class="dev-meta-box-wrap" data-post-id="<?php echo esc_attr($post->ID); ?>">
@@ -196,7 +170,7 @@ function mindshows_dev_save_all_sessions_handler() {
 }
 add_action('wp_ajax_dev_save_all_sessions', 'mindshows_dev_save_all_sessions_handler');
 
-function mindshows_booking_email($to, $subject, $heading, $intro, $rows) {
+function mindshows_booking_email($to, $subject, $heading, $intro, $rows, $footer_html = '') {
     $table = '';
     foreach ($rows as $label => $value) {
         if ($value === '' || $value === null) {
@@ -213,6 +187,7 @@ function mindshows_booking_email($to, $subject, $heading, $intro, $rows) {
           . '<h2 style="margin:0 0 12px;font-size:20px;color:#111;">' . esc_html($heading) . '</h2>'
           . ($intro !== '' ? '<p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#333;">' . esc_html($intro) . '</p>' : '')
           . '<table style="width:100%;border-collapse:collapse;font-size:14px;border-top:1px solid #eee;">' . $table . '</table>'
+          . ($footer_html !== '' ? '<div style="margin-top:20px;font-size:13px;line-height:1.5;color:#555;">' . wp_kses_post($footer_html) . '</div>' : '')
           . '</div>'
           . '<div style="padding:16px 24px;background:#fafafa;font-size:12px;color:#888;">Pentru orice întrebare ne poți scrie la hello@mindshows.ro.</div>'
           . '</div></div>';
@@ -236,6 +211,46 @@ function mindshows_booking_respond($data, $emails) {
     wp_send_json_success($data);
 }
 
+function mindshows_client_ip() {
+    $forwarded = isset($_SERVER['HTTP_X_FORWARDED_FOR']) ? explode(',', (string) $_SERVER['HTTP_X_FORWARDED_FOR']) : array();
+    $ip = trim($forwarded[0] ?? '') ?: (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : 'unknown';
+}
+
+function mindshows_booking_guard($action) {
+    if (isset($_POST['website']) && trim((string) $_POST['website']) !== '') {
+        return 'spam';
+    }
+    $key  = 'ms_rl_' . md5($action . '|' . mindshows_client_ip());
+    $hits = (int) get_transient($key);
+    if ($hits >= 5) {
+        return 'Ai trimis prea multe cereri într-un timp scurt. Te rugăm să încerci din nou peste câteva minute.';
+    }
+    set_transient($key, $hits + 1, 10 * MINUTE_IN_SECONDS);
+    return null;
+}
+
+function mindshows_with_lock($key, $fn) {
+    global $wpdb;
+    $name = 'ms_lock_' . md5($key);
+    for ($try = 0; $try < 30; $try++) {
+        if ($wpdb->query($wpdb->prepare("INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $name, time()))) {
+            try {
+                return $fn();
+            } finally {
+                $wpdb->delete($wpdb->options, array('option_name' => $name));
+            }
+        }
+        $since = (int) $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name));
+        if ($since && time() - $since > 10) {
+            $wpdb->delete($wpdb->options, array('option_name' => $name));
+            continue;
+        }
+        usleep(100000);
+    }
+    return null;
+}
+
 function mindshows_booking_contact_valid($name, $phone, $email, $city = '') {
     $digits = strlen(preg_replace('/\D/', '', $phone));
     return mb_strlen(trim($name)) >= 2
@@ -247,18 +262,38 @@ function mindshows_booking_contact_valid($name, $phone, $email, $city = '') {
 
 function mindshows_dev_submit_enrollment_handler() {
 
-    $name    = isset($_POST['name']) ? sanitize_text_field($_POST['name']) : '';
-    $phone   = isset($_POST['phone']) ? sanitize_text_field($_POST['phone']) : '';
-    $email   = isset($_POST['email']) ? sanitize_email($_POST['email']) : '';
-    $date    = isset($_POST['date']) ? sanitize_text_field($_POST['date']) : '';
-    $time    = isset($_POST['time']) ? sanitize_text_field($_POST['time']) : '';
-    $city    = isset($_POST['city']) ? sanitize_text_field($_POST['city']) : '';
-    $post_id = isset($_POST['post_id']) ? intval($_POST['post_id']) : 0;
-    $module  = $post_id ? get_the_title($post_id) : 'Development Module';
+    $guard = mindshows_booking_guard('dev_submit_enrollment');
+    if ($guard === 'spam') {
+        wp_send_json_success(array('message' => 'Înscrierea a fost trimisă cu succes!', 'date' => '', 'time' => ''));
+    }
+    if ($guard) {
+        wp_send_json_error(array('message' => $guard));
+    }
 
+    $field   = function ($key) {
+        return isset($_POST[$key]) ? sanitize_text_field(wp_unslash($_POST[$key])) : '';
+    };
+    $name    = $field('name');
+    $phone   = $field('phone');
+    $email   = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+    $city    = $field('city');
+    $post_id = isset($_POST['post_id']) ? absint($_POST['post_id']) : 0;
+
+    if (!$post_id || get_post_type($post_id) !== 'development' || get_post_status($post_id) !== 'publish') {
+        wp_send_json_error(array('message' => 'Cursul selectat nu mai este disponibil.'));
+    }
     if (!mindshows_booking_contact_valid($name, $phone, $email, $city)) {
         wp_send_json_error(array('message' => 'Te rugăm să completezi corect toate câmpurile obligatorii.'));
     }
+
+    $slot = mindshows_find_upcoming_session($post_id, $field('date_iso'), $field('time'), $field('session_city'));
+    if (!$slot) {
+        wp_send_json_error(array('message' => 'Data selectată nu mai este disponibilă. Te rugăm să alegi altă dată.'));
+    }
+
+    $module = html_entity_decode(get_the_title($post_id), ENT_QUOTES, 'UTF-8');
+    $date   = html_entity_decode(mindshows_dev_format_range($slot), ENT_QUOTES, 'UTF-8') . ' ' . substr($slot['date_start'], 0, 4);
+    $time   = $slot['time'];
 
     $post_title = $name . ' - ' . $module . ' (' . ($date ?: date('d.m.Y')) . ')';
     $enroll_post_id = wp_insert_post(array(
@@ -277,6 +312,7 @@ function mindshows_dev_submit_enrollment_handler() {
     update_post_meta($enroll_post_id, 'dev_enr_date', $date);
     update_post_meta($enroll_post_id, 'dev_enr_time', $time);
     update_post_meta($enroll_post_id, 'dev_enr_city', $city);
+    update_post_meta($enroll_post_id, 'dev_enr_session_city', $slot['city']);
     update_post_meta($enroll_post_id, 'dev_enr_module', $module);
     update_post_meta($enroll_post_id, 'dev_enr_created', current_time('mysql'));
 
@@ -293,6 +329,7 @@ function mindshows_dev_submit_enrollment_handler() {
                 'Modul'           => $module,
                 'Data Selectată'  => $date,
                 'Interval Orar'   => $time,
+                'Locația Cursului' => $slot['city'],
                 'Oraș Domiciliu'  => $city,
             ),
         ),
@@ -307,6 +344,7 @@ function mindshows_dev_submit_enrollment_handler() {
                 'Curs'          => $module,
                 'Data'          => $date,
                 'Interval Orar' => $time,
+                'Locație'       => $slot['city'],
             ),
         );
     }

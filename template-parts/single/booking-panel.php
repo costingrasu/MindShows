@@ -12,54 +12,7 @@ $games      = $args['games'] ?? array();
     </div>
 
     <div class="irl-bk-cal-wrap" data-empty="<?php echo $has_dates ? '0' : '1'; ?>">
-        <div class="dev-cal"<?php if (!$has_dates) : ?> inert aria-hidden="true"<?php endif; ?>>
-            <div class="dev-cal-cities"></div>
-            <div class="dev-cal-divider"></div>
-
-            <div class="dev-cal-month-bar">
-                <div class="dev-cal-month-label"></div>
-                <div class="dev-cal-arrows">
-                    <button type="button" class="dev-cal-arrow-btn dev-cal-prev-btn" aria-label="Luna anterioara"<?php echo $has_dates ? '' : ' tabindex="-1"'; ?>>
-                        <span class="dev-cal-arrow-left"></span>
-                    </button>
-                    <button type="button" class="dev-cal-arrow-btn dev-cal-next-btn" aria-label="Luna urmatoare"<?php echo $has_dates ? '' : ' tabindex="-1"'; ?>>
-                        <span class="dev-cal-arrow-right"></span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="dev-cal-divider"></div>
-
-            <div class="dev-cal-body">
-                <div class="dev-cal-weekdays">
-                    <div class="dev-cal-wd">Mo</div>
-                    <div class="dev-cal-wd">Tu</div>
-                    <div class="dev-cal-wd">We</div>
-                    <div class="dev-cal-wd">Th</div>
-                    <div class="dev-cal-wd">Fr</div>
-                    <div class="dev-cal-wd">Sa</div>
-                    <div class="dev-cal-wd">Su</div>
-                </div>
-
-                <div class="dev-cal-days-grid"></div>
-            </div>
-
-            <div class="dev-cal-divider"></div>
-
-            <div class="dev-cal-event-bars" style="display:none;"></div>
-
-            <template class="dev-cal-event-tpl">
-                <div class="dev-cal-event-bar">
-                    <div class="dev-cal-event-inner">
-                        <div class="dev-cal-event-meta">
-                            <div class="dev-cal-event-time">9:00 - 17:00</div>
-                            <div class="dev-cal-event-title"><?php echo esc_html($game_title); ?></div>
-                        </div>
-                        <button type="button" class="dev-cal-signup-btn"><?php echo esc_html($bk['irl_signup_text']); ?></button>
-                    </div>
-                </div>
-            </template>
-        </div>
+        <?php get_template_part('template-parts/single/calendar', null, array('event_title' => $game_title, 'signup_text' => $bk['irl_signup_text'], 'disabled' => !$has_dates)); ?>
         <?php if (!$has_dates || $games) : ?>
         <div class="dev-inscriere-empty" role="status">
             <div class="dev-inscriere-empty-title"><?php echo esc_html($bk['irl_empty_title']); ?></div>
@@ -70,6 +23,7 @@ $games      = $args['games'] ?? array();
 
     <div class="irl-bk-form-wrap">
         <form class="irl-bk-form" novalidate>
+            <div class="ms-hp" aria-hidden="true"><label>Website <input type="text" name="website" value="" tabindex="-1" autocomplete="off"></label></div>
             <?php if ($bk['irl_public_intro'] !== '') : ?>
             <p class="irl-bk-intro" data-only="public"><?php echo esc_html($bk['irl_public_intro']); ?></p>
             <?php endif; ?>
@@ -110,8 +64,8 @@ $games      = $args['games'] ?? array();
             </div>
 
             <div class="dev-in-field-group" data-only="public">
-                <span class="dev-in-label">Data si Ora</span>
-                <div class="dev-in-date-display">Selecteaza o data din calendar</div>
+                <span class="dev-in-label" id="irl-bk-date-label">Data si Ora</span>
+                <div class="dev-in-date-display" id="irl-bk-date-display" role="status" aria-labelledby="irl-bk-date-label irl-bk-date-display">Selecteaza o data din calendar</div>
             </div>
 
             <div class="dev-in-field-group" data-only="private">
@@ -146,21 +100,9 @@ $games      = $args['games'] ?? array();
 
             <p class="irl-bk-error" role="alert" hidden></p>
 
-            <button type="submit" class="dev-in-submit irl-bk-submit" disabled><?php echo esc_html($bk['irl_submit_text']); ?></button>
+            <button type="submit" class="dev-in-submit irl-bk-submit ms-btn" disabled><?php echo esc_html($bk['irl_submit_text']); ?></button>
         </form>
 
-        <div class="dev-in-done" data-visible="false">
-            <div class="dev-in-done-header">
-                <div class="dev-in-done-dot"></div>
-                <div class="dev-in-done-tag">Rezervare trimisa</div>
-            </div>
-            <div class="dev-in-done-title">Multumim!</div>
-            <p class="dev-in-done-msg">Te contactam in cel mai scurt timp pentru confirmare si detalii.</p>
-            <div class="dev-in-done-pills">
-                <div class="dev-in-done-pill date-pill"></div>
-                <div class="dev-in-done-pill time-pill"></div>
-            </div>
-            <button type="button" class="dev-in-reset-btn">Inca o rezervare</button>
-        </div>
+        <?php get_template_part('template-parts/single/done-card', null, array('tag' => 'Rezervare trimisa', 'title' => 'Multumim!', 'msg' => 'Te contactam in cel mai scurt timp pentru confirmare si detalii.', 'reset_text' => 'Inca o rezervare')); ?>
     </div>
 </div>

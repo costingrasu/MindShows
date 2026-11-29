@@ -7,14 +7,14 @@ while ( have_posts() ) : the_post();
 
     $sections = mindshows_single_sections_data($post_id, 'development');
 
-    $show_obiective   = get_field('dev_show_obiective', $post_id);
-    $show_galerie     = get_field('dev_show_galerie', $post_id);
-    $show_about       = get_field('dev_show_about', $post_id);
-    $show_principii   = get_field('dev_show_principii', $post_id);
-    $show_traineri    = get_field('dev_show_traineri', $post_id);
-    $show_pentru_tine = get_field('dev_show_pentru_tine', $post_id);
-    $show_detalii     = get_field('dev_show_detalii', $post_id);
-    $show_inscriere   = get_field('dev_show_inscriere', $post_id);
+    $show_obiective   = mindshows_field('dev_show_obiective', $post_id);
+    $show_galerie     = mindshows_field('dev_show_galerie', $post_id);
+    $show_about       = mindshows_field('dev_show_about', $post_id);
+    $show_principii   = mindshows_field('dev_show_principii', $post_id);
+    $show_traineri    = mindshows_field('dev_show_traineri', $post_id);
+    $show_pentru_tine = mindshows_field('dev_show_pentru_tine', $post_id);
+    $show_detalii     = mindshows_field('dev_show_detalii', $post_id);
+    $show_inscriere   = mindshows_field('dev_show_inscriere', $post_id);
 
     if ($show_obiective === null)   $show_obiective = true;
     if ($show_galerie === null)     $show_galerie = true;
@@ -25,10 +25,10 @@ while ( have_posts() ) : the_post();
     if ($show_detalii === null)     $show_detalii = true;
     if ($show_inscriere === null)   $show_inscriere = true;
 
-    $obiective_title = get_field('dev_obiective_title', $post_id) ?: 'Obiective';
+    $obiective_title = mindshows_field('dev_obiective_title', $post_id) ?: 'Obiective';
     $tiles = array();
     for ($i = 1; $i <= 4; $i++) {
-        $ob_grp = get_field("dev_obiective_{$i}", $post_id);
+        $ob_grp = mindshows_field("dev_obiective_{$i}", $post_id);
         $tiles[] = array(
             'title' => (!empty($ob_grp['title'])) ? $ob_grp['title'] : 'Empty keypoint title',
             'desc'  => (!empty($ob_grp['description'])) ? $ob_grp['description'] : 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
@@ -36,18 +36,18 @@ while ( have_posts() ) : the_post();
         );
     }
 
-    $principii_title = get_field('dev_principii_title', $post_id) ?: 'Principii';
+    $principii_title = mindshows_field('dev_principii_title', $post_id) ?: 'Principii';
     $principii = array();
     for ($i = 1; $i <= 5; $i++) {
-        $pr_grp = get_field("dev_principiu_{$i}", $post_id);
+        $pr_grp = mindshows_field("dev_principiu_{$i}", $post_id);
         $principii[] = array(
             'title' => (!empty($pr_grp['title'])) ? $pr_grp['title'] : 'Empty title',
             'desc'  => (!empty($pr_grp['description'])) ? $pr_grp['description'] : 'Lorem ipsum dolor sit amet, consectetur adipiscing elit',
         );
     }
 
-    $traineri_title = get_field('dev_traineri_title', $post_id) ?: 'Traineri';
-    $trainers_raw = get_field('dev_trainers', $post_id);
+    $traineri_title = mindshows_field('dev_traineri_title', $post_id) ?: 'Traineri';
+    $trainers_raw = mindshows_field('dev_trainers', $post_id);
     $trainers = array();
     if (!empty($trainers_raw) && is_array($trainers_raw)) {
         foreach ($trainers_raw as $tr) {
@@ -61,7 +61,7 @@ while ( have_posts() ) : the_post();
     }
     if (empty($trainers)) {
         for ($i = 1; $i <= 3; $i++) {
-            $tr_grp = get_field("dev_trainer_{$i}", $post_id);
+            $tr_grp = mindshows_field("dev_trainer_{$i}", $post_id);
             if (!empty($tr_grp['name']) || !empty($tr_grp['image'])) {
                 $trainers[] = array(
                     'name'  => (!empty($tr_grp['name'])) ? $tr_grp['name'] : 'Empty',
@@ -84,51 +84,12 @@ while ( have_posts() ) : the_post();
     }
     $trainer_count = count($trainers);
 
-    $inscriere_title = get_field('dev_inscriere_title', $post_id) ?: 'Inscriere';
+    $inscriere_title = mindshows_field('dev_inscriere_title', $post_id) ?: 'Inscriere';
     $has_dates       = function_exists('mindshows_dev_has_upcoming') ? mindshows_dev_has_upcoming($post_id) : true;
-    $empty_title     = get_field('dev_inscriere_empty_title', $post_id) ?: 'Nicio data disponibila momentan';
-    $empty_text      = get_field('dev_inscriere_empty_text', $post_id) ?: 'Programul pentru acest curs se actualizeaza in curand. Scrie-ne si te anuntam imediat ce apar date noi.';
-    $session_short_title = $sections['hero']['badge'] ?: 'Empty';
-    $sessions_data = get_post_meta($post_id, '_dev_sessions', true);
-    if (empty($sessions_data) || !is_array($sessions_data)) {
-        $sessions_data = array(
-            'locations' => array('Constanta', 'Bucuresti'),
-            'sessions'  => array(
-                'Constanta' => array(
-                    array(
-                        'year'  => intval(date('Y')),
-                        'month' => intval(date('n')) - 1,
-                        'days'  => array(10, 11),
-                        'time'  => '9:00 - 17:00',
-                        'title' => $session_short_title,
-                    ),
-                    array(
-                        'year'  => intval(date('Y')),
-                        'month' => intval(date('n')) - 1,
-                        'days'  => array(17, 18),
-                        'time'  => '9:00 - 17:00',
-                        'title' => $session_short_title,
-                    ),
-                ),
-                'Bucuresti' => array(
-                    array(
-                        'year'  => intval(date('Y')),
-                        'month' => intval(date('n')) - 1,
-                        'days'  => array(3, 4),
-                        'time'  => '9:00 - 17:00',
-                        'title' => $session_short_title,
-                    ),
-                    array(
-                        'year'  => intval(date('Y')),
-                        'month' => intval(date('n')) - 1,
-                        'days'  => array(10, 11),
-                        'time'  => '9:00 - 17:00',
-                        'title' => $session_short_title,
-                    ),
-                ),
-            ),
-        );
-    }
+    $empty_title     = mindshows_field('dev_inscriere_empty_title', $post_id) ?: 'Nicio data disponibila momentan';
+    $empty_text      = mindshows_field('dev_inscriere_empty_text', $post_id) ?: 'Programul pentru acest curs se actualizeaza in curand. Scrie-ne si te anuntam imediat ce apar date noi.';
+    $session_short_title = $sections['hero']['badge'] ?: html_entity_decode(get_the_title($post_id), ENT_QUOTES, 'UTF-8');
+    $sessions_data       = mindshows_upcoming_sessions_payload($post_id, $session_short_title);
 ?>
 
 <main class="dev-single-main">
@@ -269,57 +230,11 @@ while ( have_posts() ) : the_post();
 
         <div class="dev-inscriere-shell">
         <div class="dev-inscriere-row"<?php if (!$has_dates) : ?> inert aria-hidden="true"<?php endif; ?>>
-            <div class="dev-cal" data-reveal>
-                <div class="dev-cal-cities"></div>
-                <div class="dev-cal-divider"></div>
-
-                <div class="dev-cal-month-bar">
-                    <div class="dev-cal-month-label"></div>
-                    <div class="dev-cal-arrows">
-                        <button type="button" class="dev-cal-arrow-btn dev-cal-prev-btn" aria-label="Luna anterioara">
-                            <span class="dev-cal-arrow-left"></span>
-                        </button>
-                        <button type="button" class="dev-cal-arrow-btn dev-cal-next-btn" aria-label="Luna urmatoare">
-                            <span class="dev-cal-arrow-right"></span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="dev-cal-divider"></div>
-
-                <div class="dev-cal-body">
-                    <div class="dev-cal-weekdays">
-                        <div class="dev-cal-wd">Mo</div>
-                        <div class="dev-cal-wd">Tu</div>
-                        <div class="dev-cal-wd">We</div>
-                        <div class="dev-cal-wd">Th</div>
-                        <div class="dev-cal-wd">Fr</div>
-                        <div class="dev-cal-wd">Sa</div>
-                        <div class="dev-cal-wd">Su</div>
-                    </div>
-
-                    <div class="dev-cal-days-grid"></div>
-                </div>
-
-                <div class="dev-cal-divider" style="margin-top:13px;"></div>
-
-                <div class="dev-cal-event-bars" style="display:none;"></div>
-
-                <template class="dev-cal-event-tpl">
-                    <div class="dev-cal-event-bar">
-                        <div class="dev-cal-event-inner">
-                            <div class="dev-cal-event-meta">
-                                <div class="dev-cal-event-time">9:00 - 17:00</div>
-                                <div class="dev-cal-event-title"><?php echo esc_html($session_short_title); ?></div>
-                            </div>
-                            <button type="button" class="dev-cal-signup-btn">Sign Up</button>
-                        </div>
-                    </div>
-                </template>
-            </div>
+            <?php get_template_part('template-parts/single/calendar', null, array('event_title' => $session_short_title, 'reveal' => true, 'divider_gap' => true)); ?>
 
             <div class="dev-in-col" id="dev-inscriere-form">
-                <form class="dev-in-form" data-reveal data-post-id="<?php echo esc_attr($post_id); ?>">
+                <form class="dev-in-form" novalidate data-reveal data-post-id="<?php echo esc_attr($post_id); ?>">
+                    <div class="ms-hp" aria-hidden="true"><label>Website <input type="text" name="website" value="" tabindex="-1" autocomplete="off"></label></div>
                     <div class="dev-in-field-group">
                         <label class="dev-in-label" for="dev-in-name">Nume Complet</label>
                         <input type="text" id="dev-in-name" name="name" class="dev-in-input" placeholder="Ionut Trambiceanu" autocomplete="name" maxlength="80" required>
@@ -336,8 +251,8 @@ while ( have_posts() ) : the_post();
                     </div>
 
                     <div class="dev-in-field-group">
-                        <label class="dev-in-label">Data</label>
-                        <div class="dev-in-date-display">Selecteaza o data din calendar</div>
+                        <span class="dev-in-label" id="dev-in-date-label">Data</span>
+                        <div class="dev-in-date-display" id="dev-in-date-display" role="status" aria-labelledby="dev-in-date-label dev-in-date-display">Selecteaza o data din calendar</div>
                     </div>
 
                     <div class="dev-in-field-group">
@@ -345,22 +260,12 @@ while ( have_posts() ) : the_post();
                         <input type="text" id="dev-in-city" name="city" class="dev-in-input" placeholder="Constanta" maxlength="60">
                     </div>
 
-                    <button type="button" class="dev-in-submit" disabled>Start Now</button>
+                    <p class="irl-bk-error" role="alert" hidden></p>
+
+                    <button type="submit" class="dev-in-submit ms-btn" disabled>Start Now</button>
                 </form>
 
-                <div class="dev-in-done" data-visible="false">
-                    <div class="dev-in-done-header">
-                        <div class="dev-in-done-dot"></div>
-                        <div class="dev-in-done-tag">Inscriere trimisa</div>
-                    </div>
-                    <div class="dev-in-done-title">Ne vedem la curs</div>
-                    <p class="dev-in-done-msg">Te contactam in cel mai scurt timp pentru confirmare si detalii de plata.</p>
-                    <div class="dev-in-done-pills">
-                        <div class="dev-in-done-pill date-pill">Data Curs</div>
-                        <div class="dev-in-done-pill time-pill">9:00 - 17:00</div>
-                    </div>
-                    <button type="button" class="dev-in-reset-btn">Inca o inscriere</button>
-                </div>
+                <?php get_template_part('template-parts/single/done-card', null, array('tag' => 'Inscriere trimisa', 'title' => 'Ne vedem la curs', 'msg' => 'Te contactam in cel mai scurt timp pentru confirmare si detalii de plata.', 'date_pill' => 'Data Curs', 'time_pill' => '9:00 - 17:00', 'reset_text' => 'Inca o inscriere')); ?>
             </div>
         </div>
         <?php if (!$has_dates) : ?>
@@ -373,7 +278,7 @@ while ( have_posts() ) : the_post();
     </section>
 
     <script type="application/json" id="dev-sessions-data">
-        <?php echo wp_json_encode($sessions_data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>
+        <?php echo wp_json_encode($sessions_data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>
     </script>
     <?php endif; ?>
 

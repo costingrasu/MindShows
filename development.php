@@ -6,11 +6,11 @@ get_header();
 
 $sections = mindshows_listing_sections_data('development');
 
-$show_learn = function_exists('get_field') ? get_field('devpage_show_learn') : null;
-$show_dirs  = function_exists('get_field') ? get_field('devpage_show_dirs') : null;
-$show_tree  = function_exists('get_field') ? get_field('devpage_show_tree') : null;
-$show_book  = function_exists('get_field') ? get_field('devpage_show_book') : null;
-$show_sq    = function_exists('get_field') ? get_field('devpage_show_sidequests') : null;
+$show_learn = mindshows_field('devpage_show_learn');
+$show_dirs  = mindshows_field('devpage_show_dirs');
+$show_tree  = mindshows_field('devpage_show_tree');
+$show_book  = mindshows_field('devpage_show_book');
+$show_sq    = mindshows_field('devpage_show_sidequests');
 
 if ($show_learn === null) $show_learn = true;
 if ($show_dirs === null)  $show_dirs = true;
@@ -18,12 +18,12 @@ if ($show_tree === null)  $show_tree = true;
 if ($show_book === null)  $show_book = true;
 if ($show_sq === null)    $show_sq = true;
 
-$learn_bg_img      = function_exists('get_field') ? get_field('devpage_learn_bg_image') : null;
+$learn_bg_img      = mindshows_field('devpage_learn_bg_image');
 $learn_bg_img_url  = ($learn_bg_img && isset($learn_bg_img['url'])) ? $learn_bg_img['url'] : get_template_directory_uri() . '/assets/images/bg-development-learn.webp';
-$learn_title       = (function_exists('get_field') && get_field('devpage_learn_title')) ? get_field('devpage_learn_title') : 'CHANGING THE WAY WE LEARN';
-$learn_description = (function_exists('get_field') && get_field('devpage_learn_description')) ? get_field('devpage_learn_description') : 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation';
+$learn_title       = mindshows_field('devpage_learn_title') ?: 'CHANGING THE WAY WE LEARN';
+$learn_description = mindshows_field('devpage_learn_description') ?: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation';
 
-$learn_cards_raw = function_exists('get_field') ? get_field('devpage_learn_cards') : null;
+$learn_cards_raw = mindshows_field('devpage_learn_cards');
 $learn_cards     = array();
 if (!empty($learn_cards_raw) && is_array($learn_cards_raw)) {
     foreach ($learn_cards_raw as $card) {
@@ -46,12 +46,12 @@ if (empty($learn_cards)) {
 }
 $learn_card_count = count($learn_cards);
 
-$tree_title       = (function_exists('get_field') && get_field('devpage_tree_title')) ? get_field('devpage_tree_title') : 'SISTEMUL MIND SHOWS';
-$tree_description = (function_exists('get_field') && get_field('devpage_tree_description')) ? get_field('devpage_tree_description') : 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation';
+$tree_title       = mindshows_field('devpage_tree_title') ?: 'SISTEMUL MIND SHOWS';
+$tree_description = mindshows_field('devpage_tree_description') ?: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation';
 
-$sq_title       = (function_exists('get_field') && get_field('devpage_sq_title')) ? get_field('devpage_sq_title') : 'SIDE QUESTS';
-$sq_description = (function_exists('get_field') && get_field('devpage_sq_description')) ? get_field('devpage_sq_description') : 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation';
-$sq_btn_text    = (function_exists('get_field') && get_field('devpage_sq_button_text')) ? get_field('devpage_sq_button_text') : 'View More';
+$sq_title       = mindshows_field('devpage_sq_title') ?: 'SIDE QUESTS';
+$sq_description = mindshows_field('devpage_sq_description') ?: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation';
+$sq_btn_text    = mindshows_field('devpage_sq_button_text') ?: 'View More';
 
 $sq_cards = array();
 if ($show_sq) {
@@ -68,9 +68,9 @@ if ($show_sq) {
         while ($sq_query->have_posts()) {
             $sq_query->the_post();
             $sq_id  = get_the_ID();
-            $sq_img = function_exists('get_field') ? get_field('dev_card_image', $sq_id) : null;
-            $sq_sub = function_exists('get_field') ? get_field('dev_hero_subtitle', $sq_id) : '';
-            $sq_dsc = function_exists('get_field') ? get_field('dev_hero_description', $sq_id) : '';
+            $sq_img = mindshows_field('dev_card_image', $sq_id);
+            $sq_sub = mindshows_field('dev_hero_subtitle', $sq_id) ?? '';
+            $sq_dsc = mindshows_field('dev_hero_description', $sq_id) ?? '';
 
             $sq_cards[] = array(
                 'title'       => get_the_title(),
@@ -84,18 +84,18 @@ if ($show_sq) {
     wp_reset_postdata();
 }
 
-$show_ins = function_exists('get_field') ? get_field('devpage_show_inscriere') : null;
+$show_ins = mindshows_field('devpage_show_inscriere');
 if ($show_ins === null) $show_ins = true;
 
-$ins_title      = (function_exists('get_field') && get_field('devpage_ins_title')) ? get_field('devpage_ins_title') : 'INSCRIERE';
-$ins_desc       = (function_exists('get_field') && get_field('devpage_ins_description')) ? get_field('devpage_ins_description') : 'Alege data si orasul care ti se potrivesc. Te ducem direct la cursul respectiv, cu data deja selectata.';
-$ins_main_label = (function_exists('get_field') && get_field('devpage_ins_main_label')) ? get_field('devpage_ins_main_label') : 'Main Quest';
-$ins_side_label = (function_exists('get_field') && get_field('devpage_ins_side_label')) ? get_field('devpage_ins_side_label') : 'Side Quests';
-$ins_feat_id    = function_exists('get_field') ? (int) get_field('devpage_ins_featured_course') : 0;
-$ins_feat_badge = (function_exists('get_field') && get_field('devpage_ins_featured_badge')) ? get_field('devpage_ins_featured_badge') : 'GRATUIT';
-$ins_btn_text   = (function_exists('get_field') && get_field('devpage_ins_button_text')) ? get_field('devpage_ins_button_text') : 'Inscrie-te';
-$ins_empty_ttl  = (function_exists('get_field') && get_field('devpage_ins_empty_title')) ? get_field('devpage_ins_empty_title') : 'Nicio sesiune programata';
-$ins_empty_txt  = (function_exists('get_field') && get_field('devpage_ins_empty_text')) ? get_field('devpage_ins_empty_text') : 'Incearca alt oras sau alt tip de curs. Datele noi apar aici imediat ce sunt programate.';
+$ins_title      = mindshows_field('devpage_ins_title') ?: 'INSCRIERE';
+$ins_desc       = mindshows_field('devpage_ins_description') ?: 'Alege data si orasul care ti se potrivesc. Te ducem direct la cursul respectiv, cu data deja selectata.';
+$ins_main_label = mindshows_field('devpage_ins_main_label') ?: 'Main Quest';
+$ins_side_label = mindshows_field('devpage_ins_side_label') ?: 'Side Quests';
+$ins_feat_id    = function_exists('get_field') ? (int) mindshows_field('devpage_ins_featured_course') : 0;
+$ins_feat_badge = mindshows_field('devpage_ins_featured_badge') ?: 'GRATUIT';
+$ins_btn_text   = mindshows_field('devpage_ins_button_text') ?: 'Inscrie-te';
+$ins_empty_ttl  = mindshows_field('devpage_ins_empty_title') ?: 'Nicio sesiune programata';
+$ins_empty_txt  = mindshows_field('devpage_ins_empty_text') ?: 'Incearca alt oras sau alt tip de curs. Datele noi apar aici imediat ce sunt programate.';
 
 $ins_schedule = function_exists('mindshows_get_development_schedule') ? mindshows_get_development_schedule() : array('rows' => array(), 'cities' => array());
 $ins_rows     = isset($ins_schedule['rows']) ? $ins_schedule['rows'] : array();
