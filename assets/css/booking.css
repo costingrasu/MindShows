@@ -419,8 +419,13 @@ button[data-day]:focus-visible {
 }
 
 .ms-terms-input:checked {
-    background: #8A38F5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' viewBox='0 0 12 10' fill='none'%3E%3Cpath d='M1 5L4.5 8.5L11 1' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center / 12px 10px no-repeat;
-    border-color: #8A38F5;
+    background: #00FFBB url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' viewBox='0 0 12 10' fill='none'%3E%3Cpath d='M1 5L4.5 8.5L11 1' stroke='%230A0909' stroke-width='2'/%3E%3C/svg%3E") center / 12px 10px no-repeat;
+    border-color: #00FFBB;
+}
+
+.irl-booking .ms-terms-input:checked {
+    background-color: #F53893;
+    border-color: #F53893;
 }
 
 .ms-terms-input:focus-visible {

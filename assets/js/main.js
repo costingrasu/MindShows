@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
       toggleBtn.setAttribute("aria-label", open ? "Închide meniul" : "Deschide meniul");
       overlay.classList.toggle("active", open);
       body.classList.toggle("menu-open", open);
+      document.documentElement.classList.toggle("menu-open", open);
     };
 
     toggleBtn.addEventListener("click", () => setOpen(toggleBtn.getAttribute("aria-expanded") !== "true"));

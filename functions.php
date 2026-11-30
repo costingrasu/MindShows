@@ -32,7 +32,7 @@ add_action('after_setup_theme', 'journey_theme_setup');
 
 function journey_theme_scripts() {
   wp_enqueue_style('mindshows-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Outfit:wght@400;500;600;700;900&display=swap', array(), null);
-  wp_enqueue_style('mindshows-style', get_stylesheet_uri(), array('mindshows-fonts'), '2.1.0');
+  wp_enqueue_style('mindshows-style', get_stylesheet_uri(), array('mindshows-fonts'), '2.2.0');
   wp_register_script('mindshows-core', get_template_directory_uri() . '/assets/js/core.js', array(), '1.2.0', true);
 
   if (mindshows_is_home_view()) {
