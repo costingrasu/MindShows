@@ -251,6 +251,14 @@ function mindshows_with_lock($key, $fn) {
     return null;
 }
 
+function mindshows_terms_column($accepted) {
+    return $accepted ? mysql2date('d.m.Y H:i', $accepted) : '—';
+}
+
+function mindshows_booking_terms_ok() {
+    return isset($_POST['terms']) && $_POST['terms'] === '1';
+}
+
 function mindshows_booking_contact_valid($name, $phone, $email, $city = '') {
     $digits = strlen(preg_replace('/\D/', '', $phone));
     return mb_strlen(trim($name)) >= 2
@@ -290,6 +298,9 @@ function mindshows_dev_submit_enrollment_handler() {
     if (!$slot) {
         wp_send_json_error(array('message' => 'Data selectată nu mai este disponibilă. Te rugăm să alegi altă dată.'));
     }
+    if (!mindshows_booking_terms_ok()) {
+        wp_send_json_error(array('message' => 'Te rugăm să accepți termenii și condițiile.'));
+    }
 
     $module = html_entity_decode(get_the_title($post_id), ENT_QUOTES, 'UTF-8');
     $date   = html_entity_decode(mindshows_dev_format_range($slot), ENT_QUOTES, 'UTF-8') . ' ' . substr($slot['date_start'], 0, 4);
@@ -314,11 +325,12 @@ function mindshows_dev_submit_enrollment_handler() {
     update_post_meta($enroll_post_id, 'dev_enr_city', $city);
     update_post_meta($enroll_post_id, 'dev_enr_session_city', $slot['city']);
     update_post_meta($enroll_post_id, 'dev_enr_module', $module);
+    update_post_meta($enroll_post_id, 'dev_enr_terms_accepted', current_time('mysql'));
     update_post_meta($enroll_post_id, 'dev_enr_created', current_time('mysql'));
 
     $emails = array(
         array(
-            get_option('admin_email'),
+            mindshows_notify_email(),
             'Înscriere Nouă Curs: ' . $module . ' - ' . $name,
             'Înscriere Nouă Curs Development',
             'Trimis automat din platforma Mind Shows la ' . current_time('d.m.Y H:i') . '.',
@@ -367,6 +379,7 @@ function mindshows_dev_enrollment_columns($columns) {
         'enr_email'  => 'Email',
         'enr_module' => 'Modul',
         'enr_date'   => 'Data Curs',
+        'enr_terms'  => 'Termeni',
         'date'       => 'Data Trimisă',
     );
 }
@@ -392,6 +405,9 @@ function mindshows_dev_enrollment_column_data($column, $post_id) {
             $d = get_post_meta($post_id, 'dev_enr_date', true);
             $t = get_post_meta($post_id, 'dev_enr_time', true);
             echo esc_html($d ? ($d . ($t ? ' (' . $t . ')' : '')) : '—');
+            break;
+        case 'enr_terms':
+            echo esc_html(mindshows_terms_column(get_post_meta($post_id, 'dev_enr_terms_accepted', true)));
             break;
     }
 }

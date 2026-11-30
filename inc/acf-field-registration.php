@@ -6,6 +6,19 @@
 
 if (!defined('ABSPATH')) exit;
 
+function mindshows_notify_email() {
+    $front = (int) get_option('page_on_front');
+    $forms = $front ? mindshows_field('forms', $front) : null;
+    return (is_array($forms) && !empty($forms['notify_email']) && is_email($forms['notify_email'])) ? $forms['notify_email'] : get_option('admin_email');
+}
+
+function mindshows_terms_url() {
+    $front = (int) get_option('page_on_front');
+    $forms = $front ? mindshows_field('forms', $front) : null;
+    $link  = (is_array($forms) && !empty($forms['terms_link'])) ? $forms['terms_link'] : '/termeni-si-conditii/';
+    return strpos($link, '/') === 0 ? home_url($link) : $link;
+}
+
 function mindshows_header_button() {
     $front = (int) get_option('page_on_front');
     $btn   = $front ? mindshows_field('header_button', $front) : null;
@@ -32,6 +45,18 @@ function mindshows_register_acf_fields() {
                     array('key' => 'field_fp_header_btn_text', 'label' => 'Button Text', 'name' => 'text', 'type' => 'text', 'default_value' => 'Sign Up'),
                     array('key' => 'field_fp_header_btn_link', 'label' => 'Button Link', 'name' => 'link', 'type' => 'text', 'default_value' => '/journeys/', 'instructions' => 'Link relativ (ex. /journeys/) sau complet (https://...).'),
                 ),
+            array(
+                'key' => 'field_fp_forms',
+                'label' => 'Sign-up Forms (all pages)',
+                'name' => 'forms',
+                'type' => 'group',
+                'layout' => 'block',
+                'instructions' => 'Folosit de formularele de inscriere Journeys, Development si IRL Gaming.',
+                'sub_fields' => array(
+                    array('key' => 'field_fp_forms_terms_link', 'label' => 'Terms Link', 'name' => 'terms_link', 'type' => 'text', 'default_value' => '/termeni-si-conditii/', 'instructions' => 'Pagina cu termenii si conditiile. Link relativ (ex. /termeni-si-conditii/) sau complet.'),
+                    array('key' => 'field_fp_forms_notify_email', 'label' => 'Notification Email', 'name' => 'notify_email', 'type' => 'email', 'instructions' => 'Unde ajung notificarile pentru inscrierile Journeys, Development si IRL Gaming. Gol = emailul de administrare WordPress.'),
+                ),
+            ),
             ),
             array(
                 'key' => 'field_fp_activity_buttons',

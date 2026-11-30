@@ -148,31 +148,38 @@ document.addEventListener("DOMContentLoaded", () => {
           if (targetCard) targetCard.classList.add("active");
           pill.classList.add("active");
           pill.setAttribute("aria-pressed", "true");
+          const select = document.querySelector(".contact-section-wrapper .jr-form [name='package']");
+          if (select && pill.hasAttribute("data-package")) {
+            select.value = pill.getAttribute("data-package");
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+          }
         });
       });
     }
+  };
 
-    const fillSelect = (dataEl, attr, selectId, inputId) => {
-      const scope = dataEl.parentElement;
-      const select = scope.querySelector("#" + selectId);
-      const input = scope.querySelector("#" + inputId);
-      if (!select || !input) return;
-      let items = [];
-      try { items = JSON.parse(dataEl.getAttribute(attr) || "[]"); } catch (e) { items = []; }
-      items.forEach((text) => {
-        const opt = document.createElement("option");
-        opt.value = text;
-        opt.textContent = text;
-        select.appendChild(opt);
+  const initJourneyForms = () => {
+    document.querySelectorAll(".jr-form").forEach((form) => {
+      const sent = form.querySelector(".jr-response.is-sent");
+      const fields = Array.from(form.querySelectorAll("[name]")).filter((el) => el.name !== "website");
+      const booking = window.MS.bookingForm(form, {
+        action: "journey_submit_enrollment",
+        url: (window.ltAjax || {}).url,
+        submit: form.querySelector(".jr-submit"),
+        errorBox: form.querySelector(".jr-response.is-error"),
+        dateDisplay: null,
+        fields: () => fields,
+        extra: (data) => data.append("post_id", form.getAttribute("data-post-id") || 0),
+        onDone: (res) => {
+          booking.reset();
+          const pkg = form.querySelector("[name='package']");
+          const pill = document.querySelector(".pkg-pill.active[data-package]");
+          if (pkg && pill) pkg.value = pill.getAttribute("data-package");
+          sent.textContent = res.message || "Înscrierea a fost trimisă cu succes!";
+          sent.hidden = false;
+        },
       });
-      select.addEventListener("change", (e) => { input.value = e.target.value; });
-    };
-
-    document.querySelectorAll(".acf-package-data").forEach((el) => fillSelect(el, "data-packages", "ui-package-select", "selected-package"));
-    document.querySelectorAll(".acf-camp-series-data").forEach((el) => fillSelect(el, "data-series", "ui-camp-series", "cf7-camp-series"));
-
-    document.addEventListener("wpcf7mailsent", (e) => {
-      e.target.querySelectorAll("#ui-package-select, #ui-camp-series").forEach((el) => { el.value = ""; });
+      form.addEventListener("input", () => { sent.hidden = true; });
     });
   };
 
@@ -1013,6 +1020,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initHoverAccordions(".oferta-card");
   initTabs();
   initFormAndPackages();
+  initJourneyForms();
   initGalleryCarousel();
   initProgramCarousel();
   initMobileServices();

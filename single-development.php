@@ -260,6 +260,8 @@ while ( have_posts() ) : the_post();
                         <input type="text" id="dev-in-city" name="city" class="dev-in-input" placeholder="Constanta" maxlength="60">
                     </div>
 
+                    <?php get_template_part('template-parts/single/terms-field', null, array('id' => 'dev-in-terms')); ?>
+
                     <p class="irl-bk-error" role="alert" hidden></p>
 
                     <button type="submit" class="dev-in-submit ms-btn" disabled>Start Now</button>

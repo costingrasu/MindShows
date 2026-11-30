@@ -5,13 +5,19 @@ while ( have_posts() ) : the_post();
     $post_id   = get_the_ID();
     $hero_logo = mindshows_field('hero_logo');
     $font_choice = mindshows_journey_font();
-    $color_defaults = array(1 => '#FFFFFF', 2 => '#FFFFFF', 3 => '#4B2A89', 4 => '#6C3FC5', 5 => '#1A1A1A');
+    $color_defaults = array(1 => '#FFFFFF', 2 => '#FFFFFF', 3 => '#121212', 4 => '#8A38F5', 5 => '#2A2A2A');
     $colors = array();
     foreach ($color_defaults as $i => $default) {
         $colors[$i] = sanitize_hex_color((string) mindshows_field('custom_color_' . $i)) ?: $default;
     }
     $hero_image = mindshows_field('hero_background_image');
     $hero_image_url = mindshows_acf_image_url($hero_image);
+    $hero_ratio = '16 / 10';
+    if (is_array($hero_image) && !empty($hero_image['width']) && !empty($hero_image['height'])) {
+        $hero_ratio = (int) $hero_image['width'] . ' / ' . (int) $hero_image['height'];
+    } elseif (is_numeric($hero_image) && ($hero_src = wp_get_attachment_image_src((int) $hero_image, 'full')) && !empty($hero_src[2])) {
+        $hero_ratio = (int) $hero_src[1] . ' / ' . (int) $hero_src[2];
+    }
     $hero_subtitle = mindshows_field('hero_subtitle') ?? '';
     $hero_description = mindshows_field('hero_description') ?? '';
     $hero_top_subtitle = mindshows_field('hero_top_subtitle') ?? '';
@@ -37,25 +43,8 @@ while ( have_posts() ) : the_post();
 
     $contact_title = mindshows_field('contact_title') ?? 'Title';
     
-    $packages = [];
-    for($i = 1; $i <= 3; $i++) {
-        $grp = mindshows_field('package_' . $i);
-        
-        $default_persons = $i; 
-        $default_price = ($i * 1000) + 500;
-        
-        $bg_img_url = !empty($grp['bg_image']) ? mindshows_acf_image_url($grp['bg_image']) : '';
-        
-        $packages[] = [
-            'id'       => $i,
-            'persons'  => !empty($grp['persons']) ? $grp['persons'] : $default_persons,
-            'benefits' => !empty($grp['benefits']) ? $grp['benefits'] : '',
-            'price'    => !empty($grp['price']) ? $grp['price'] : $default_price,
-            'bg_image' => $bg_img_url,
-        ];
-    }
-    
-    $cf7_shortcode = '[contact-form-7 id="27c1c4f" title="Journey Contact"]'; 
+    $packages = mindshows_journey_packages($post_id);
+
 
     $banner_desktop = mindshows_field('banner_image_desktop');
     $banner_mobile  = mindshows_field('banner_image_mobile');
@@ -183,8 +172,7 @@ while ( have_posts() ) : the_post();
     $excursii_mobile_image = mindshows_field('excursii_mobile_image');
 
     $show = function ($name) use ($post_id) {
-        $value = mindshows_field($name, $post_id);
-        return $value === null ? true : (bool) $value;
+        return mindshows_journey_toggle($post_id, $name);
     };
     $show_keypoints       = $show('show_keypoints');
     $show_banner          = $show('show_banner');
@@ -196,7 +184,6 @@ while ( have_posts() ) : the_post();
     $show_disponibilitate = $show('show_disponibilitate');
     $show_contact         = $show('show_contact');
     $show_contact2        = $show('show_contact2');
-    $series_array = wp_list_pluck($parsed_series, 'line');
     $show_gallery  = $show('show_gallery_section') && !empty($gal_images);
     $show_program  = $show('show_program_section') && !empty($prog_images);
     $show_excursii = $show('show_excursii_section') && (!empty($excursii_main_image) || !empty($excursii_mobile_image));
@@ -239,15 +226,14 @@ while ( have_posts() ) : the_post();
                 <h2 class="hero-top-subtitle"><?php echo esc_html($hero_top_subtitle); ?></h2>
             <?php endif; ?>
         </div>
-        <?php if($hero_image_url): ?>
-            <div class="hero-image-component" style="--hero-bg: url('<?php echo esc_url($hero_image_url); ?>');"></div>
-        <?php endif; ?>
+        <div class="hero-image-component<?php echo $hero_image_url ? '' : ' no-image'; ?>" style="--hero-ratio: <?php echo esc_attr($hero_ratio); ?>;<?php if ($hero_image_url) : ?> --hero-bg: url('<?php echo esc_url($hero_image_url); ?>');<?php endif; ?>">
         <div class="hero-content-block">
             <?php if($hero_subtitle): ?><h2 class="hero-subtitle"><?php echo esc_html($hero_subtitle); ?></h2><?php endif; ?>
             <?php if($hero_description): ?><p class="hero-description"><?php echo wp_kses_post($hero_description); ?></p><?php endif; ?>
             <?php if ($show_contact || $show_contact2) : ?>
             <a href="<?php echo $show_contact ? '#signup' : '#signup-2'; ?>" class="hero-cta-btn">Pachete Disponibile</a>
             <?php endif; ?>
+        </div>
         </div>
     </div>
 
@@ -623,15 +609,12 @@ while ( have_posts() ) : the_post();
 
                 <div class="package-selector-pills">
                     <?php foreach($packages as $index => $pkg): 
-                        $count = intval($pkg['persons']);
-                        $label = ($count === 1) ? 'PERSOANA' : 'PERSOANE'; 
-                        $full_text = $count . ' ' . $label;
                         $active_class = ($index === 0) ? 'active' : '';
                     ?>
                     <div class="pkg-pill <?php echo $active_class; ?>" 
                         data-target="package-<?php echo $pkg['id']; ?>"
-                        data-value="<?php echo esc_attr($full_text . ' - ' . $pkg['price'] . ' RON'); ?>">
-                        <span class="pill-text"><?php echo $full_text; ?></span>
+                        data-package="<?php echo esc_attr($pkg['label']); ?>">
+                        <span class="pill-text"><?php echo esc_html($pkg['label']); ?></span>
                     </div>
                     <?php endforeach; ?>
                 </div>
@@ -696,7 +679,7 @@ while ( have_posts() ) : the_post();
                                 <div class="card-divider"></div>
 
                                 <div class="card-price">
-                                    <?php echo $pkg['price']; ?> RON/participant
+                                    <?php echo esc_html($pkg['price']); ?> RON/participant
                                 </div>
                             </div>
                         </div>
@@ -706,19 +689,7 @@ while ( have_posts() ) : the_post();
                     <div class="contact-form-container">
                         <h3 class="form-section-title">INSCRIE-TE ACUM</h3>
                         
-                        <?php
-                        $dropdown_packages = [];
-                        foreach ($packages as $pkg) {
-                            $count = intval($pkg['persons']);
-                            $label = ($count === 1) ? 'PERSOANA' : 'PERSOANE';
-                            $dropdown_packages[] = $count . ' ' . $label;
-                        }
-                        ?>
-                        <div class="acf-package-data" data-packages='<?php echo esc_attr(wp_json_encode($dropdown_packages)); ?>' hidden></div>
-                        
-                        <div class="acf-camp-series-data" data-series='<?php echo esc_attr(wp_json_encode($series_array)); ?>' hidden></div>
-
-                        <?php echo do_shortcode($cf7_shortcode); ?>
+                        <?php get_template_part('template-parts/single/journey-form', null, array('prefix' => 'jr1', 'post_id' => $post_id, 'packages' => $packages, 'series' => $parsed_series, 'with_package' => true)); ?>
                     </div>
 
                 </div>
@@ -731,9 +702,7 @@ while ( have_posts() ) : the_post();
             <div class="contact-form-container">
                 <h3 class="form-section-title">INSCRIE-TE ACUM</h3>
                 
-                <div class="acf-camp-series-data" data-series='<?php echo esc_attr(wp_json_encode($series_array)); ?>' hidden></div>
-
-                <?php echo do_shortcode('[contact-form-7 id="5cda477" title="Journey Contact 2"]'); ?>
+                <?php get_template_part('template-parts/single/journey-form', null, array('prefix' => 'jr2', 'post_id' => $post_id, 'packages' => $packages, 'series' => $parsed_series, 'with_package' => false)); ?>
             </div>
         </div>
     <?php endif; ?>

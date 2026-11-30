@@ -71,3 +71,187 @@ function mindshows_journey_card_data($post_id) {
         'color'       => sanitize_hex_color((string) mindshows_field('custom_color_4', $post_id)) ?: '#FFFFFF',
     );
 }
+
+function mindshows_journey_packages($post_id) {
+    $packages = array();
+    for ($i = 1; $i <= 3; $i++) {
+        $grp     = mindshows_field('package_' . $i, $post_id);
+        $persons = !empty($grp['persons']) ? (int) $grp['persons'] : $i;
+        $packages[] = array(
+            'id'       => $i,
+            'persons'  => $persons,
+            'label'    => $persons . ' ' . ($persons === 1 ? 'PERSOANA' : 'PERSOANE'),
+            'benefits' => !empty($grp['benefits']) ? $grp['benefits'] : '',
+            'price'    => !empty($grp['price']) ? $grp['price'] : ($i * 1000) + 500,
+            'bg_image' => !empty($grp['bg_image']) ? mindshows_acf_image_url($grp['bg_image']) : '',
+        );
+    }
+    return $packages;
+}
+
+function mindshows_journey_toggle($post_id, $name) {
+    $value = mindshows_field($name, $post_id);
+    return $value === null ? true : (bool) $value;
+}
+
+function mindshows_journey_form_open($post_id) {
+    return mindshows_journey_toggle($post_id, 'show_contact') || mindshows_journey_toggle($post_id, 'show_contact2');
+}
+
+function mindshows_register_journey_enrollment_cpt() {
+    register_post_type('journey_enrollment', array(
+        'public'       => false,
+        'show_ui'      => true,
+        'label'        => 'Journey Enrollments',
+        'menu_icon'    => 'dashicons-palmtree',
+        'supports'     => array('title'),
+        'show_in_rest' => false,
+    ));
+}
+add_action('init', 'mindshows_register_journey_enrollment_cpt', 5);
+
+function mindshows_journey_submit_enrollment_handler() {
+    $field = function ($key) {
+        return isset($_POST[$key]) ? sanitize_text_field(wp_unslash($_POST[$key])) : '';
+    };
+    $fail = function ($message) {
+        wp_send_json_error(array('message' => $message));
+    };
+
+    $guard = mindshows_booking_guard('journey_submit_enrollment');
+    if ($guard === 'spam') {
+        wp_send_json_success(array('message' => 'Înscrierea a fost trimisă cu succes!'));
+    }
+    if ($guard) {
+        $fail($guard);
+    }
+
+    $post_id = isset($_POST['post_id']) ? absint($_POST['post_id']) : 0;
+    if (!$post_id || get_post_type($post_id) !== 'journey' || get_post_status($post_id) !== 'publish' || !mindshows_journey_form_open($post_id)) {
+        $fail('Tabăra selectată nu mai este disponibilă.');
+    }
+
+    $name    = $field('name');
+    $phone   = $field('phone');
+    $email   = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+    $city    = $field('city');
+    $package = $field('package');
+    $series  = $field('series');
+
+    if (!mindshows_booking_contact_valid($name, $phone, $email, $city) || mb_strlen($city) < 2
+        || ($package !== '' && !in_array($package, wp_list_pluck(mindshows_journey_packages($post_id), 'label'), true))) {
+        $fail('Te rugăm să completezi corect toate câmpurile obligatorii.');
+    }
+
+    $all_series = mindshows_parse_camp_series(mindshows_field('camp_series_list', $post_id));
+    $serie      = $all_series ? null : array('name' => '—', 'percent' => 0);
+    foreach ($all_series as $row) {
+        if ($row['line'] === $series) {
+            $serie = $row;
+        }
+    }
+    if (!$serie) {
+        $fail('Seria aleasă nu mai este disponibilă. Te rugăm să alegi altă serie.');
+    }
+    if ($serie['percent'] >= 100) {
+        $fail('Seria ' . $serie['name'] . ' este completă. Te rugăm să alegi altă serie.');
+    }
+    if (!mindshows_booking_terms_ok()) {
+        $fail('Te rugăm să accepți termenii și condițiile.');
+    }
+
+    $journey = html_entity_decode(get_the_title($post_id), ENT_QUOTES, 'UTF-8');
+    $enrollment_id = wp_insert_post(array(
+        'post_type'   => 'journey_enrollment',
+        'post_title'  => $name . ' – ' . $journey . ' (' . $serie['name'] . ')',
+        'post_status' => 'publish',
+    ));
+    if (is_wp_error($enrollment_id) || !$enrollment_id) {
+        $fail('A apărut o eroare la salvarea înscrierii. Te rugăm să încerci din nou.');
+    }
+
+    $meta = array(
+        'name'           => $name,
+        'phone'          => $phone,
+        'email'          => $email,
+        'city'           => $city,
+        'package'        => $package ?: '—',
+        'series'         => $serie['name'],
+        'journey'        => $journey,
+        'journey_id'     => $post_id,
+        'terms_accepted' => current_time('mysql'),
+        'created'        => current_time('mysql'),
+    );
+    foreach ($meta as $key => $value) {
+        update_post_meta($enrollment_id, 'jr_enr_' . $key, $value);
+    }
+
+    $rows = array(
+        'Tabără' => $journey,
+        'Serie'  => $serie['name'],
+        'Pachet' => $package ?: '—',
+    );
+
+    mindshows_booking_respond(
+        array('message' => 'Înscrierea a fost trimisă cu succes!'),
+        array(
+            array(
+                mindshows_notify_email(),
+                'Înscriere nouă ' . $journey . ' (' . $serie['name'] . ') - ' . $name,
+                'Înscriere nouă Journeys',
+                'Trimis automat din platforma Mind Shows la ' . current_time('d.m.Y H:i') . '.',
+                array_merge($rows, array('Nume' => $name, 'Telefon' => $phone, 'Email' => $email, 'Oraș' => $city)),
+                '<a href="' . esc_url(admin_url('post.php?post=' . $enrollment_id . '&action=edit')) . '">Vezi în WordPress</a>',
+            ),
+            array(
+                $email,
+                'Am primit înscrierea ta - ' . $journey,
+                'Am primit înscrierea ta',
+                'Salut ' . $name . ', îți mulțumim! Te contactăm în cel mai scurt timp pentru confirmare și detalii de plată.',
+                $rows,
+            ),
+        )
+    );
+}
+add_action('wp_ajax_journey_submit_enrollment', 'mindshows_journey_submit_enrollment_handler');
+add_action('wp_ajax_nopriv_journey_submit_enrollment', 'mindshows_journey_submit_enrollment_handler');
+
+function mindshows_journey_enrollment_columns($columns) {
+    return array(
+        'cb'          => '<input type="checkbox" />',
+        'title'       => 'Inscriere',
+        'jr_name'     => 'Nume',
+        'jr_phone'    => 'Telefon',
+        'jr_email'    => 'Email',
+        'jr_journey'  => 'Tabără',
+        'jr_package'  => 'Pachet',
+        'jr_series'   => 'Serie',
+        'jr_city'     => 'Oraș',
+        'jr_terms'    => 'Termeni',
+        'date'        => 'Data Trimisă',
+    );
+}
+add_filter('manage_journey_enrollment_posts_columns', 'mindshows_journey_enrollment_columns');
+
+function mindshows_journey_enrollment_column_data($column, $post_id) {
+    $value = (string) get_post_meta($post_id, 'jr_enr_' . substr($column, 3), true);
+    switch ($column) {
+        case 'jr_phone':
+            echo $value ? '<a href="tel:' . esc_attr($value) . '">' . esc_html($value) . '</a>' : '—';
+            break;
+        case 'jr_email':
+            echo $value ? '<a href="mailto:' . esc_attr($value) . '">' . esc_html($value) . '</a>' : '—';
+            break;
+        case 'jr_terms':
+            echo esc_html(mindshows_terms_column(get_post_meta($post_id, 'jr_enr_terms_accepted', true)));
+            break;
+        case 'jr_name':
+        case 'jr_journey':
+        case 'jr_package':
+        case 'jr_series':
+        case 'jr_city':
+            echo esc_html($value ?: '—');
+            break;
+    }
+}
+add_action('manage_journey_enrollment_posts_custom_column', 'mindshows_journey_enrollment_column_data', 10, 2);

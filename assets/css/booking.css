@@ -300,8 +300,8 @@ button[data-day]:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
     .dev-cal-signup-btn:hover {
-        background: #00FFBB !important;
-        border-color: #00FFBB !important;
+        background: #00FFBB;
+        border-color: #00FFBB;
         color: #0A0909;
     }
 }
@@ -390,6 +390,61 @@ button[data-day]:focus-visible {
     display: none;
 }
 
+.ms-terms {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 0;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 140%;
+    color: #C5C5C5;
+    cursor: pointer;
+}
+
+.ms-terms-input {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    background: #2A2A2A;
+    border: 1px solid #5A5A5A;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease;
+}
+
+.ms-terms-input:checked {
+    background: #8A38F5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' viewBox='0 0 12 10' fill='none'%3E%3Cpath d='M1 5L4.5 8.5L11 1' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center / 12px 10px no-repeat;
+    border-color: #8A38F5;
+}
+
+.ms-terms-input:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+.ms-terms-input.error {
+    border-color: #FF4F4F;
+}
+
+.ms-terms-text a {
+    color: #FFFFFF;
+    text-decoration: underline;
+}
+
+.ms-terms-group:not(:has(.ms-terms-input.error)) .dev-in-error-msg {
+    display: none;
+}
+
+.ms-terms-group .dev-in-error-msg {
+    padding-left: 34px;
+}
+
 .dev-in-date-display {
     display: flex;
     align-items: center;
@@ -420,8 +475,8 @@ button[data-day]:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
     .dev-in-submit:hover {
-        background: #00FFBB !important;
-        border-color: #00FFBB !important;
+        background: #00FFBB;
+        border-color: #00FFBB;
         color: #0A0909;
     }
 }
@@ -883,8 +938,8 @@ button[data-day]:focus-visible {
 @media (hover: hover) and (pointer: fine) {
     .irl-booking .dev-cal-signup-btn:hover,
     .irl-booking .dev-in-submit:hover {
-        background: #F53893 !important;
-        border-color: #F53893 !important;
+        background: #F53893;
+        border-color: #F53893;
         color: #FFFFFF;
     }
 }

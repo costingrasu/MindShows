@@ -6,13 +6,16 @@
         name: { msg: 'Introdu numele complet.', test: function (v) { return v.trim().length >= 2; } },
         phone: { msg: 'Introdu un numar de telefon valid (10-15 cifre).', test: function (v) { var digits = v.replace(/\D/g, '').length; return /^[+\d\s().\/-]+$/.test(v.trim()) && digits >= 10 && digits <= 15; } },
         email: { msg: 'Introdu o adresa de e-mail valida.', test: function (v) { return emailRegex.test(v.trim()); } },
-        city: { msg: 'Introdu un oras valid.', test: function (v) { return v.trim() === '' || v.trim().length >= 2; } },
+        city: { msg: 'Introdu un oras valid.', test: function (v, el) { return v.trim() === '' ? !el.required : v.trim().length >= 2; } },
         participants: { msg: 'Introdu un numar de participanti intre 1 si 999.', test: function (v) { var n = Number(v); return v !== '' && Math.floor(n) === n && n >= 1 && n <= 999; } },
         date: { msg: 'Alege data de azi sau o data din viitor.', test: function (v, el) { return v !== '' && v >= (el.getAttribute('min') || ''); } },
         location: { msg: 'Introdu locatia evenimentului.', test: function (v) { return v.trim().length >= 2; } },
         location_type: { msg: 'Alege tipul locatiei.', test: function (v) { return v !== ''; } },
         objective: { msg: 'Alege obiectivul evenimentului.', test: function (v) { return v !== ''; } },
-        game: { msg: 'Alege jocul.', test: function (v) { return v !== ''; } }
+        game: { msg: 'Alege jocul.', test: function (v) { return v !== ''; } },
+        package: { msg: 'Alege pachetul.', test: function (v) { return v !== ''; } },
+        series: { msg: 'Alege seria.', test: function (v) { return v !== ''; } },
+        terms: { msg: 'Trebuie să accepți termenii și condițiile.', test: function (v, el) { return el.checked; } }
     };
 
     function fieldValid(el) {
@@ -21,7 +24,7 @@
     }
 
     function showFieldError(el, show) {
-        var group = el.closest('.dev-in-field-group, .lt-form-field');
+        var group = el.closest('.dev-in-field-group, .lt-form-field, .custom-form-row, .terms-wrapper');
         var msg = group && group.querySelector('.dev-in-error-msg');
         if (show && group && !msg) {
             msg = document.createElement('span');
@@ -31,9 +34,10 @@
             group.appendChild(msg);
         }
         if (msg && show) msg.textContent = el.getAttribute('data-error') || rules[el.name].msg;
-        if (msg && msg.id) {
-            if (show) el.setAttribute('aria-describedby', msg.id);
-            else el.removeAttribute('aria-describedby');
+        if (msg && msg.id && show) el.setAttribute('aria-describedby', msg.id);
+        if (msg && !show) {
+            el.removeAttribute('aria-describedby');
+            msg.remove();
         }
         el.classList.toggle('error', show);
         el.setAttribute('aria-invalid', show ? 'true' : 'false');

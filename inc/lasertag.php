@@ -432,3 +432,24 @@ function lt_get_calendar_bookings_handler() {
     wp_send_json($events);
 }
 add_action('wp_ajax_lt_get_calendar_bookings', 'lt_get_calendar_bookings_handler');
+
+function lt_booking_details_meta_box() {
+    add_meta_box('lt_booking_details', 'Detalii rezervare', 'lt_render_booking_details', 'lasertag_booking', 'side', 'high');
+}
+add_action('add_meta_boxes_lasertag_booking', 'lt_booking_details_meta_box');
+
+function lt_render_booking_details($post) {
+    $minutes = get_post_meta($post->ID, 'lt_book_slot_minutes', true);
+    $terms   = get_post_meta($post->ID, 'lt_book_terms_accepted', true);
+    $rows    = array(
+        'Pachet'            => get_post_meta($post->ID, 'lt_book_package_name', true),
+        'Preț'              => get_post_meta($post->ID, 'lt_book_price', true),
+        'Durată rundă'      => $minutes ? $minutes . ' min' : '',
+        'Termeni acceptați' => $terms ? mysql2date('d.m.Y H:i', $terms) : '',
+    );
+    echo '<table class="widefat striped"><tbody>';
+    foreach ($rows as $label => $value) {
+        echo '<tr><th scope="row">' . esc_html($label) . '</th><td>' . esc_html((string) $value !== '' ? $value : '—') . '</td></tr>';
+    }
+    echo '</tbody></table>';
+}

@@ -414,6 +414,10 @@ function mindshows_irl_submit_booking_handler() {
         $data['objective']     = $objective;
     }
 
+    if (!mindshows_booking_terms_ok()) {
+        $fail('Te rugăm să accepți termenii și condițiile.');
+    }
+
     $type_label = $mode === 'public' ? 'Public' : 'Privat';
     $meta = array_merge(array(
         'type'          => $mode,
@@ -425,6 +429,7 @@ function mindshows_irl_submit_booking_handler() {
         'game_id'       => $post_id,
         'location_type' => '',
         'objective'     => '',
+        'terms_accepted' => current_time('mysql'),
         'created'       => current_time('mysql'),
     ), $data);
 
@@ -473,7 +478,7 @@ function mindshows_irl_submit_booking_handler() {
         ),
         array(
             array(
-                get_option('admin_email'),
+                mindshows_notify_email(),
                 'Rezervare noua IRL Gaming (' . $type_label . '): ' . $game . ' - ' . $name,
                 'Rezervare noua IRL Gaming',
                 'Trimis automat din platforma Mind Shows la ' . current_time('d.m.Y H:i') . '.',
@@ -504,6 +509,7 @@ function mindshows_irl_booking_columns($columns) {
         'bk_date'         => 'Data / Ora',
         'bk_participants' => 'Participanti',
         'bk_location'     => 'Locatie',
+        'bk_terms'        => 'Termeni',
         'date'            => 'Data Trimisă',
     );
 }
@@ -532,6 +538,9 @@ function mindshows_irl_booking_column_data($column, $post_id) {
             break;
         case 'bk_date':
             echo esc_html(trim($meta('date') . ($meta('time') ? ' (' . $meta('time') . ')' : '')) ?: '—');
+            break;
+        case 'bk_terms':
+            echo esc_html(mindshows_terms_column($meta('terms_accepted')));
             break;
         case 'bk_location':
             echo esc_html(implode(' · ', array_filter(array($meta('location'), $meta('location_type'), $meta('objective')))) ?: '—');

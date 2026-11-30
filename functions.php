@@ -33,7 +33,7 @@ add_action('after_setup_theme', 'journey_theme_setup');
 function journey_theme_scripts() {
   wp_enqueue_style('mindshows-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Outfit:wght@400;500;600;700;900&display=swap', array(), null);
   wp_enqueue_style('mindshows-style', get_stylesheet_uri(), array('mindshows-fonts'), '2.1.0');
-  wp_register_script('mindshows-core', get_template_directory_uri() . '/assets/js/core.js', array(), '1.0.0', true);
+  wp_register_script('mindshows-core', get_template_directory_uri() . '/assets/js/core.js', array(), '1.2.0', true);
 
   if (mindshows_is_home_view()) {
       wp_enqueue_style('theme-front-page', get_template_directory_uri() . '/assets/css/front-page.css', array('mindshows-style'), '2.1.0');
@@ -45,34 +45,34 @@ function journey_theme_scripts() {
       wp_enqueue_style('theme-journeys', get_template_directory_uri() . '/assets/css/journeys.css', array('mindshows-style'), '2.1.0');
   } 
   elseif (is_singular('journey')) {
-      wp_enqueue_style('theme-single-journey', get_template_directory_uri() . '/assets/css/single-journey.css', array('mindshows-style'), '2.2.0');
+      wp_enqueue_style('theme-single-journey', get_template_directory_uri() . '/assets/css/single-journey.css', array('mindshows-style'), '2.5.0');
   } 
   elseif (is_singular('development')) {
       wp_enqueue_style('theme-single-development', get_template_directory_uri() . '/assets/css/single-development.css', array('mindshows-style'), '2.10.0');
-      wp_enqueue_style('theme-booking', get_template_directory_uri() . '/assets/css/booking.css', array('theme-single-development'), '1.0.0');
-      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array('mindshows-core'), '2.10.0', true);
+      wp_enqueue_style('theme-booking', get_template_directory_uri() . '/assets/css/booking.css', array('theme-single-development'), '1.1.0');
+      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array('mindshows-core'), '2.11.0', true);
       wp_localize_script('development-js', 'devAjax', array(
           'url' => admin_url('admin-ajax.php'),
       ));
   }
   elseif (is_page_template('development.php')) {
       wp_enqueue_style('theme-development-page', get_template_directory_uri() . '/assets/css/development.css', array('mindshows-style'), '2.10.0');
-      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array('mindshows-core'), '2.10.0', true);
+      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array('mindshows-core'), '2.11.0', true);
   }
   elseif (is_page_template('page-irl-gaming.php')) {
       wp_enqueue_style('theme-development-page', get_template_directory_uri() . '/assets/css/development.css', array('mindshows-style'), '2.10.0');
-      wp_enqueue_style('theme-booking', get_template_directory_uri() . '/assets/css/booking.css', array('theme-development-page'), '1.0.0');
+      wp_enqueue_style('theme-booking', get_template_directory_uri() . '/assets/css/booking.css', array('theme-development-page'), '1.1.0');
       wp_enqueue_style('theme-irl-gaming-page', get_template_directory_uri() . '/assets/css/page-irl-gaming.css', array('theme-development-page', 'theme-booking'), '1.2.0');
-      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array('mindshows-core'), '2.10.0', true);
+      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array('mindshows-core'), '2.11.0', true);
       wp_localize_script('development-js', 'irlAjax', array(
           'url' => admin_url('admin-ajax.php'),
       ));
   }
   elseif (is_singular('irl_gaming')) {
       wp_enqueue_style('theme-single-development', get_template_directory_uri() . '/assets/css/single-development.css', array('mindshows-style'), '2.10.0');
-      wp_enqueue_style('theme-booking', get_template_directory_uri() . '/assets/css/booking.css', array('theme-single-development'), '1.0.0');
+      wp_enqueue_style('theme-booking', get_template_directory_uri() . '/assets/css/booking.css', array('theme-single-development'), '1.1.0');
       wp_enqueue_style('theme-single-irl-gaming', get_template_directory_uri() . '/assets/css/single-irl-gaming.css', array('theme-booking'), '1.3.0');
-      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array('mindshows-core'), '2.10.0', true);
+      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array('mindshows-core'), '2.11.0', true);
       wp_localize_script('development-js', 'irlAjax', array(
           'url' => admin_url('admin-ajax.php'),
       ));
@@ -81,7 +81,7 @@ function journey_theme_scripts() {
       wp_enqueue_style('theme-page', get_template_directory_uri() . '/assets/css/page.css', array('mindshows-style'), '2.1.0');
   }
 
-  wp_enqueue_script('journey-main-js', get_template_directory_uri() . '/assets/js/main.js', array('mindshows-core'), '1.2.0', true);
+  wp_enqueue_script('journey-main-js', get_template_directory_uri() . '/assets/js/main.js', array('mindshows-core'), '1.4.0', true);
 
   wp_localize_script('journey-main-js', 'ltAjax', array(
       'url'        => admin_url('admin-ajax.php'),

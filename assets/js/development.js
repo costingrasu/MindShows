@@ -719,7 +719,7 @@
         if (!form) return;
 
         var dateDisplay = form.querySelector('.dev-in-date-display');
-        var textFields = ['#dev-in-name', '#dev-in-phone', '#dev-in-email', '#dev-in-city']
+        var textFields = ['#dev-in-name', '#dev-in-phone', '#dev-in-email', '#dev-in-city', '#dev-in-terms']
             .map(function (sel) { return form.querySelector(sel); })
             .filter(Boolean);
 

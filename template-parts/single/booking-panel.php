@@ -98,6 +98,8 @@ $games      = $args['games'] ?? array();
                 </select>
             </div>
 
+            <?php get_template_part('template-parts/single/terms-field', null, array('id' => 'irl-bk-terms')); ?>
+
             <p class="irl-bk-error" role="alert" hidden></p>
 
             <button type="submit" class="dev-in-submit irl-bk-submit ms-btn" disabled><?php echo esc_html($bk['irl_submit_text']); ?></button>
