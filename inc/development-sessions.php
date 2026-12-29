@@ -212,8 +212,8 @@ function mindshows_booking_respond($data, $emails) {
 }
 
 function mindshows_client_ip() {
-    $forwarded = isset($_SERVER['HTTP_X_FORWARDED_FOR']) ? explode(',', (string) $_SERVER['HTTP_X_FORWARDED_FOR']) : array();
-    $ip = trim($forwarded[0] ?? '') ?: (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    $forwarded = explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''));
+    $ip = trim((string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? '')) ?: trim(end($forwarded)) ?: (string) ($_SERVER['REMOTE_ADDR'] ?? '');
     return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : 'unknown';
 }
 
@@ -259,11 +259,14 @@ function mindshows_booking_terms_ok() {
     return isset($_POST['terms']) && $_POST['terms'] === '1';
 }
 
-function mindshows_booking_contact_valid($name, $phone, $email, $city = '') {
+function mindshows_phone_valid($phone) {
     $digits = strlen(preg_replace('/\D/', '', $phone));
+    return preg_match('/^[+\d\s().\/-]+$/', trim($phone)) && $digits >= 10 && $digits <= 15;
+}
+
+function mindshows_booking_contact_valid($name, $phone, $email, $city = '') {
     return mb_strlen(trim($name)) >= 2
-        && preg_match('/^[+\d\s().\/-]+$/', trim($phone))
-        && $digits >= 10 && $digits <= 15
+        && mindshows_phone_valid($phone)
         && is_email($email)
         && (trim($city) === '' || mb_strlen(trim($city)) >= 2);
 }

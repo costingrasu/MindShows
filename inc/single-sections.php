@@ -46,6 +46,23 @@ function mindshows_acf_image_url($image, $fallback = '') {
     return $url ?: $fallback;
 }
 
+function mindshows_galerie_images($raw, $fallback_files) {
+    if (empty($raw) || !is_array($raw)) {
+        $raw = array();
+        foreach ($fallback_files as $file) {
+            $raw[] = get_template_directory_uri() . '/assets/images/' . $file;
+        }
+    }
+    $images = array();
+    foreach (array_values($raw) as $idx => $img) {
+        $images[] = array(
+            'url' => mindshows_acf_image_url($img),
+            'alt' => (is_array($img) && !empty($img['alt'])) ? $img['alt'] : 'Galerie Slide ' . ($idx + 1),
+        );
+    }
+    return $images;
+}
+
 function mindshows_single_sections_data($post_id, $type = 'development') {
     $img_dir = get_template_directory_uri() . '/assets/images/';
     $lorem = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque sapien libero, ultrices eget nunc mattis, finibus maximus enim. Suspendisse neque augue, rutrum eu sollicitudin cursus, maximus in velit.';
@@ -76,24 +93,10 @@ function mindshows_single_sections_data($post_id, $type = 'development') {
         'bg'       => ($is_irl && function_exists('mindshows_irl_hero_url')) ? mindshows_irl_hero_url($post_id) : '',
     );
 
-    $raw_images = mindshows_field('dev_galerie_images', $post_id);
-    if (empty($raw_images) || !is_array($raw_images)) {
-        $raw_images = array();
-        foreach ($variant['galerie_images'] as $i => $file) {
-            $raw_images[] = array('url' => $img_dir . $file, 'alt' => 'Galerie Slide ' . ($i + 1));
-        }
-    }
-    $images = array();
-    foreach (array_values($raw_images) as $idx => $img) {
-        $images[] = array(
-            'url' => is_array($img) ? $img['url'] : $img,
-            'alt' => (is_array($img) && !empty($img['alt'])) ? $img['alt'] : 'Galerie Slide ' . ($idx + 1),
-        );
-    }
     $galerie = array(
         'title'  => mindshows_field('dev_galerie_title', $post_id) ?: $variant['galerie_title'],
         'desc'   => mindshows_field('dev_galerie_description', $post_id) ?: $lorem,
-        'images' => $images,
+        'images' => mindshows_galerie_images(mindshows_field('dev_galerie_images', $post_id), $variant['galerie_images']),
     );
 
     $about = array();

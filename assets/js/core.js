@@ -4,8 +4,8 @@
     var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     var rules = {
         name: { msg: 'Introdu numele complet.', test: function (v) { return v.trim().length >= 2; } },
-        phone: { msg: 'Introdu un numar de telefon valid (10-15 cifre).', test: function (v) { var digits = v.replace(/\D/g, '').length; return /^[+\d\s().\/-]+$/.test(v.trim()) && digits >= 10 && digits <= 15; } },
-        email: { msg: 'Introdu o adresa de e-mail valida.', test: function (v) { return emailRegex.test(v.trim()); } },
+        phone: { msg: 'Introdu un număr de telefon valid (10-15 cifre).', test: function (v) { var digits = v.replace(/\D/g, '').length; return /^[+\d\s().\/-]+$/.test(v.trim()) && digits >= 10 && digits <= 15; } },
+        email: { msg: 'Introdu o adresă de e-mail validă.', test: function (v) { return emailRegex.test(v.trim()); } },
         city: { msg: 'Introdu un oras valid.', test: function (v, el) { return v.trim() === '' ? !el.required : v.trim().length >= 2; } },
         participants: { msg: 'Introdu un numar de participanti intre 1 si 999.', test: function (v) { var n = Number(v); return v !== '' && Math.floor(n) === n && n >= 1 && n <= 999; } },
         date: { msg: 'Alege data de azi sau o data din viitor.', test: function (v, el) { return v !== '' && v >= (el.getAttribute('min') || ''); } },
@@ -206,7 +206,7 @@
                 })
                 .catch(function (err) {
                     if (!errorBox) return;
-                    errorBox.textContent = (err && err.serverMessage) || 'A aparut o eroare. Te rugam sa incerci din nou.';
+                    errorBox.textContent = (err && err.serverMessage) || 'A apărut o eroare. Te rugăm să încerci din nou.';
                     errorBox.hidden = false;
                 })
                 .finally(function () {
@@ -225,6 +225,7 @@
         }
 
         check();
+        window.addEventListener('pageshow', check);
         return { check: check, reset: reset, hideError: hideError };
     }
 

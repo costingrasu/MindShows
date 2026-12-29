@@ -51,10 +51,10 @@ function mindshows_register_acf_fields() {
                 'name' => 'forms',
                 'type' => 'group',
                 'layout' => 'block',
-                'instructions' => 'Folosit de formularele de inscriere Journeys, Development si IRL Gaming.',
+                'instructions' => 'Folosit de formularele Journeys, Development, IRL Gaming si de solicitarile de pe pagina Service.',
                 'sub_fields' => array(
                     array('key' => 'field_fp_forms_terms_link', 'label' => 'Terms Link', 'name' => 'terms_link', 'type' => 'text', 'default_value' => '/termeni-si-conditii/', 'instructions' => 'Pagina cu termenii si conditiile. Link relativ (ex. /termeni-si-conditii/) sau complet.'),
-                    array('key' => 'field_fp_forms_notify_email', 'label' => 'Notification Email', 'name' => 'notify_email', 'type' => 'email', 'instructions' => 'Unde ajung notificarile pentru inscrierile Journeys, Development si IRL Gaming. Gol = emailul de administrare WordPress.'),
+                    array('key' => 'field_fp_forms_notify_email', 'label' => 'Notification Email', 'name' => 'notify_email', 'type' => 'email', 'instructions' => 'Unde ajung notificarile pentru inscrierile Journeys, Development, IRL Gaming si solicitarile de pe pagina Service. Gol = emailul de administrare WordPress.'),
                 ),
             ),
             ),

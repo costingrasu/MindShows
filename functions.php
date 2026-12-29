@@ -33,7 +33,7 @@ add_action('after_setup_theme', 'journey_theme_setup');
 function journey_theme_scripts() {
   wp_enqueue_style('mindshows-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Outfit:wght@400;500;600;700;900&display=swap', array(), null);
   wp_enqueue_style('mindshows-style', get_stylesheet_uri(), array('mindshows-fonts'), '2.2.0');
-  wp_register_script('mindshows-core', get_template_directory_uri() . '/assets/js/core.js', array(), '1.2.0', true);
+  wp_register_script('mindshows-core', get_template_directory_uri() . '/assets/js/core.js', array(), '1.2.1', true);
 
   if (mindshows_is_home_view()) {
       wp_enqueue_style('theme-front-page', get_template_directory_uri() . '/assets/css/front-page.css', array('mindshows-style'), '2.1.0');
@@ -74,6 +74,16 @@ function journey_theme_scripts() {
       wp_enqueue_style('theme-single-irl-gaming', get_template_directory_uri() . '/assets/css/single-irl-gaming.css', array('theme-booking'), '1.3.0');
       wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array('mindshows-core'), '2.11.0', true);
       wp_localize_script('development-js', 'irlAjax', array(
+          'url' => admin_url('admin-ajax.php'),
+      ));
+  }
+  elseif (is_page_template('page-service.php')) {
+      wp_enqueue_style('theme-single-development', get_template_directory_uri() . '/assets/css/single-development.css', array('mindshows-style'), '2.10.0');
+      wp_enqueue_style('theme-booking', get_template_directory_uri() . '/assets/css/booking.css', array('theme-single-development'), '1.1.0');
+      wp_enqueue_style('theme-service', get_template_directory_uri() . '/assets/css/page-service.css', array('theme-booking'), '1.0.0');
+      wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array('mindshows-core'), '2.11.0', true);
+      wp_enqueue_script('service-js', get_template_directory_uri() . '/assets/js/service.js', array('mindshows-core'), '1.0.0', true);
+      wp_localize_script('service-js', 'serviceAjax', array(
           'url' => admin_url('admin-ajax.php'),
       ));
   }
@@ -127,6 +137,7 @@ require_once get_template_directory() . '/inc/listing-sections.php';
 require_once get_template_directory() . '/inc/irl-gaming.php';
 require_once get_template_directory() . '/inc/lasertag.php';
 require_once get_template_directory() . '/inc/journeys.php';
+require_once get_template_directory() . '/inc/service.php';
 require_once get_template_directory() . '/inc/seo.php';
 
 add_filter('wp_mail_from_name', function($original_from_name) {
@@ -188,7 +199,7 @@ add_filter('acf/settings/load_json', function( $paths ) {
 });
 
 function mindshows_defer_scripts($tag, $handle, $src) {
-    $defer_handles = array('mindshows-core', 'journey-main-js', 'development-js');
+    $defer_handles = array('mindshows-core', 'journey-main-js', 'development-js', 'service-js');
     if (in_array($handle, $defer_handles)) {
         return str_replace(' src', ' defer src', $tag);
     }
@@ -209,7 +220,7 @@ function mindshows_seo_fallback() {
         $description = !empty($hero_sec['subtitle']) ? wp_strip_all_tags($hero_sec['subtitle']) : '';
     } elseif (is_page_template('journeys.php') || is_post_type_archive('journey')) {
         $description = mindshows_field('journeys_hero_description') ?: '';
-    } elseif (is_page_template(array('development.php', 'page-irl-gaming.php'))) {
+    } elseif (is_page_template(array('development.php', 'page-irl-gaming.php', 'page-service.php'))) {
         $description = mindshows_dev_seo_description();
     } elseif (is_singular('journey')) {
         $description = mindshows_field('hero_description') ?: get_the_excerpt();
@@ -232,7 +243,7 @@ function mindshows_seo_fallback() {
         echo '<meta property="og:description" content="' . esc_attr($description) . '" />' . "\n";
     }
     $og_image = mindshows_field('hero_background_image');
-    if (is_singular(array('development', 'irl_gaming'))) {
+    if (is_singular(array('development', 'irl_gaming')) || is_page_template('page-service.php')) {
         echo '<meta property="og:image" content="' . esc_url(mindshows_dev_seo_image()) . '" />' . "\n";
     } elseif (is_array($og_image) && !empty($og_image['url'])) {
         echo '<meta property="og:image" content="' . esc_url($og_image['url']) . '" />' . "\n";

@@ -78,7 +78,7 @@ function mindshows_preload_lasertag_hero() {
 add_action('wp_head', 'mindshows_preload_lasertag_hero', 2);
 
 function mindshows_dev_is_seo_context() {
-    return is_page_template(array('development.php', 'page-irl-gaming.php')) || is_singular(array('development', 'irl_gaming'));
+    return is_page_template(array('development.php', 'page-irl-gaming.php', 'page-service.php')) || is_singular(array('development', 'irl_gaming'));
 }
 
 function mindshows_dev_seo_is_placeholder($text) {
@@ -124,6 +124,8 @@ function mindshows_dev_seo_description($post_id = 0) {
             $candidates[] = mindshows_field('dev_hero_subtitle', $post_id);
         } elseif ($type === 'irl_gaming') {
             $candidates[] = mindshows_field('dev_hero_description', $post_id);
+        } elseif (get_page_template_slug($post_id) === 'page-service.php') {
+            $candidates[] = mindshows_service_texts($post_id)['service_hero_description'];
         } else {
             $candidates[] = mindshows_field('devpage_hero_description', $post_id);
         }
@@ -191,6 +193,10 @@ function mindshows_dev_seo_image_uncached($post_id) {
             return get_the_post_thumbnail_url($post_id, 'large');
         }
         return $fallback;
+    }
+
+    if (get_page_template_slug($post_id) === 'page-service.php') {
+        return mindshows_service_hero_url($post_id);
     }
 
     return mindshows_dev_hero_url($post_id, mindshows_listing_variant_texts(mindshows_listing_variant_for($post_id))['hero_image']);
@@ -355,6 +361,8 @@ function mindshows_dev_preload_hero() {
         $url = mindshows_dev_hero_url(0, mindshows_listing_variant_texts(mindshows_listing_variant_for())['hero_image']);
     } elseif (is_singular('irl_gaming')) {
         $url = mindshows_irl_hero_url();
+    } elseif (is_page_template('page-service.php')) {
+        $url = mindshows_service_hero_url();
     } else {
         return;
     }
