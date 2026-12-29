@@ -302,13 +302,13 @@
 .service-brief-line {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
     width: 100%;
     min-height: 44px;
     padding: 8px 0;
     background: none;
     border: 0;
-    font: 500 16px/140% 'Outfit', sans-serif;
+    font: 500 17px/140% 'Outfit', sans-serif;
     text-align: left;
     color: rgba(255, 255, 255, 0.93);
     cursor: pointer;
@@ -318,13 +318,30 @@
     cursor: default;
 }
 
+.service-brief-label {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 125%;
+    color: #FFFFFF;
+}
+
 .service-brief-value {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 18px;
-    color: #FFFFFF;
     overflow-wrap: anywhere;
+}
+
+.service-brief-value span {
+    position: relative;
+    padding-left: 18px;
+}
+
+.service-brief-value span::before {
+    content: '–';
+    content: '–' / '';
+    position: absolute;
+    left: 0;
 }
 
 .service-brief-line:has(.service-brief-value:empty) {

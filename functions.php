@@ -80,7 +80,7 @@ function journey_theme_scripts() {
   elseif (is_page_template('page-service.php')) {
       wp_enqueue_style('theme-single-development', get_template_directory_uri() . '/assets/css/single-development.css', array('mindshows-style'), '2.10.0');
       wp_enqueue_style('theme-booking', get_template_directory_uri() . '/assets/css/booking.css', array('theme-single-development'), '1.1.0');
-      wp_enqueue_style('theme-service', get_template_directory_uri() . '/assets/css/page-service.css', array('theme-booking'), '1.0.0');
+      wp_enqueue_style('theme-service', get_template_directory_uri() . '/assets/css/page-service.css', array('theme-booking'), '1.0.1');
       wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array('mindshows-core'), '2.11.0', true);
       wp_enqueue_script('service-js', get_template_directory_uri() . '/assets/js/service.js', array('mindshows-core'), '1.0.0', true);
       wp_localize_script('service-js', 'serviceAjax', array(
