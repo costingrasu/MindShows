@@ -26,12 +26,13 @@ $id = function ($name) use ($prefix) {
     }
 
     if ($series) {
-        $options = '<option value="">Selectează perioada</option>';
+        $label = esc_attr($prefix . '-series-label');
+        echo '<div class="custom-form-row" role="group" aria-labelledby="' . $label . '"><span class="custom-label" id="' . $label . '">Serie Tabara (una sau mai multe)</span><div class="jr-series">';
         foreach ($series as $serie) {
             $full = $serie['percent'] >= 100;
-            $options .= '<option value="' . esc_attr($serie['line']) . '"' . ($full ? ' disabled' : '') . '>' . esc_html($serie['name'] . ($full ? ' (Complet)' : '')) . '</option>';
+            echo '<label class="jr-serie"><input type="checkbox" value="' . esc_attr($serie['line']) . '"' . ($full ? ' disabled' : '') . '><span>' . esc_html($serie['name'] . ($full ? ' (Complet)' : '')) . '</span></label>';
         }
-        $row('series', 'Serie Tabara', '<select ' . $id('series') . '>' . $options . '</select>');
+        echo '</div><input type="hidden" ' . $id('series') . ' value="" data-error="Alege cel putin o serie."></div>';
     }
 
     $row('city', 'Oras Domiciliu', '<input type="text" ' . $id('city') . ' placeholder="Oras" autocomplete="address-level2" maxlength="60" required>');

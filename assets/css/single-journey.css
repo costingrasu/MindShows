@@ -1899,6 +1899,47 @@ html:not([data-rv]) .hero-image-component::before {
     }
 }
 
+.jr-series {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    padding-top: 6px;
+}
+
+.jr-serie {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 20px 10px 14px;
+    border-radius: 26px;
+    background: var(--c5);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 130%;
+    color: var(--c2);
+    cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.jr-serie:has(input:checked) {
+    background: var(--c2);
+    color: var(--c3);
+}
+
+.jr-serie:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .jr-serie:not(:has(input:disabled)):hover {
+        box-shadow: inset 0 0 0 1px var(--c2);
+    }
+}
+
 .jr-form .dev-in-error-msg {
     position: absolute;
     top: calc(100% + 5px);
@@ -1921,6 +1962,7 @@ html:not([data-rv]) .hero-image-component::before {
     cursor: pointer;
 }
 
+.jr-serie input,
 .terms-wrapper input[type="checkbox"] {
     appearance: none;
     -webkit-appearance: none;
@@ -1936,11 +1978,18 @@ html:not([data-rv]) .hero-image-component::before {
     transition: all 0.3s ease;
 }
 
+.jr-serie input {
+    margin: 0;
+    cursor: inherit;
+}
+
+.jr-serie input:checked,
 .terms-wrapper input[type="checkbox"]:checked {
     background-color: var(--c4);
     border-color: var(--c4);
 }
 
+.jr-serie input:checked::after,
 .terms-wrapper input[type="checkbox"]:checked::after {
     content: '';
     position: absolute;
@@ -1953,6 +2002,7 @@ html:not([data-rv]) .hero-image-component::before {
     transform: rotate(45deg);
 }
 
+.jr-serie input:focus-visible,
 .terms-wrapper input[type="checkbox"]:focus-visible {
     outline: 2px solid var(--c2);
     outline-offset: 2px;

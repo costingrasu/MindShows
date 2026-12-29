@@ -163,6 +163,12 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".jr-form").forEach((form) => {
       const sent = form.querySelector(".jr-response.is-sent");
       const fields = Array.from(form.querySelectorAll("[name]")).filter((el) => el.name !== "website");
+      const series = form.querySelector("[name='series']");
+      const syncSeries = () => {
+        if (!series) return;
+        series.value = Array.from(form.querySelectorAll(".jr-serie input:checked"), (el) => el.value).join("\n");
+        series.dispatchEvent(new Event("input"));
+      };
       const booking = window.MS.bookingForm(form, {
         action: "journey_submit_enrollment",
         url: (window.ltAjax || {}).url,
@@ -173,6 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
         extra: (data) => data.append("post_id", form.getAttribute("data-post-id") || 0),
         onDone: (res) => {
           booking.reset();
+          syncSeries();
           const pkg = form.querySelector("[name='package']");
           const pill = document.querySelector(".pkg-pill.active[data-package]");
           if (pkg && pill) pkg.value = pill.getAttribute("data-package");
@@ -181,6 +188,8 @@ document.addEventListener("DOMContentLoaded", () => {
         },
       });
       form.addEventListener("input", () => { sent.hidden = true; });
+      form.addEventListener("change", syncSeries);
+      window.addEventListener("pageshow", syncSeries);
     });
   };
 

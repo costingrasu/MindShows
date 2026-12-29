@@ -45,7 +45,7 @@ function journey_theme_scripts() {
       wp_enqueue_style('theme-journeys', get_template_directory_uri() . '/assets/css/journeys.css', array('mindshows-style'), '2.1.0');
   } 
   elseif (is_singular('journey')) {
-      wp_enqueue_style('theme-single-journey', get_template_directory_uri() . '/assets/css/single-journey.css', array('mindshows-style'), '2.5.0');
+      wp_enqueue_style('theme-single-journey', get_template_directory_uri() . '/assets/css/single-journey.css', array('mindshows-style'), '2.5.1');
   } 
   elseif (is_singular('development')) {
       wp_enqueue_style('theme-single-development', get_template_directory_uri() . '/assets/css/single-development.css', array('mindshows-style'), '2.10.0');
@@ -91,7 +91,7 @@ function journey_theme_scripts() {
       wp_enqueue_style('theme-page', get_template_directory_uri() . '/assets/css/page.css', array('mindshows-style'), '2.1.0');
   }
 
-  wp_enqueue_script('journey-main-js', get_template_directory_uri() . '/assets/js/main.js', array('mindshows-core'), '1.4.0', true);
+  wp_enqueue_script('journey-main-js', get_template_directory_uri() . '/assets/js/main.js', array('mindshows-core'), '1.4.1', true);
 
   wp_localize_script('journey-main-js', 'ltAjax', array(
       'url'        => admin_url('admin-ajax.php'),

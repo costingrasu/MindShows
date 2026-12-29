@@ -136,7 +136,7 @@ function mindshows_journey_submit_enrollment_handler() {
     $email   = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
     $city    = $field('city');
     $package = $field('package');
-    $series  = $field('series');
+    $series  = isset($_POST['series']) && is_string($_POST['series']) ? array_unique(array_filter(array_map('trim', preg_split('/\R/', wp_unslash($_POST['series']))), 'strlen')) : array();
 
     if (!mindshows_booking_contact_valid($name, $phone, $email, $city) || mb_strlen($city) < 2
         || ($package !== '' && !in_array($package, wp_list_pluck(mindshows_journey_packages($post_id), 'label'), true))) {
@@ -144,18 +144,19 @@ function mindshows_journey_submit_enrollment_handler() {
     }
 
     $all_series = mindshows_parse_camp_series(mindshows_field('camp_series_list', $post_id));
-    $serie      = $all_series ? null : array('name' => '—', 'percent' => 0);
-    foreach ($all_series as $row) {
-        if ($row['line'] === $series) {
-            $serie = $row;
+    $picked     = array_intersect_key(array_column($all_series, null, 'line'), array_flip($series));
+    if ($all_series && !$series) {
+        $fail('Te rugăm să alegi cel puțin o serie.');
+    }
+    if ($all_series && count($picked) !== count($series)) {
+        $fail('O serie aleasă nu mai este disponibilă. Reîncarcă pagina și alege din nou.');
+    }
+    foreach ($picked as $row) {
+        if ($row['percent'] >= 100) {
+            $fail('Seria ' . $row['name'] . ' este completă. Te rugăm să alegi altă serie.');
         }
     }
-    if (!$serie) {
-        $fail('Seria aleasă nu mai este disponibilă. Te rugăm să alegi altă serie.');
-    }
-    if ($serie['percent'] >= 100) {
-        $fail('Seria ' . $serie['name'] . ' este completă. Te rugăm să alegi altă serie.');
-    }
+    $series_names = implode(', ', array_column($picked, 'name')) ?: '—';
     if (!mindshows_booking_terms_ok()) {
         $fail('Te rugăm să accepți termenii și condițiile.');
     }
@@ -163,7 +164,7 @@ function mindshows_journey_submit_enrollment_handler() {
     $journey = html_entity_decode(get_the_title($post_id), ENT_QUOTES, 'UTF-8');
     $enrollment_id = wp_insert_post(array(
         'post_type'   => 'journey_enrollment',
-        'post_title'  => $name . ' – ' . $journey . ' (' . $serie['name'] . ')',
+        'post_title'  => $name . ' – ' . $journey . ' (' . $series_names . ')',
         'post_status' => 'publish',
     ));
     if (is_wp_error($enrollment_id) || !$enrollment_id) {
@@ -176,7 +177,7 @@ function mindshows_journey_submit_enrollment_handler() {
         'email'          => $email,
         'city'           => $city,
         'package'        => $package ?: '—',
-        'series'         => $serie['name'],
+        'series'         => $series_names,
         'journey'        => $journey,
         'journey_id'     => $post_id,
         'terms_accepted' => current_time('mysql'),
@@ -188,7 +189,7 @@ function mindshows_journey_submit_enrollment_handler() {
 
     $rows = array(
         'Tabără' => $journey,
-        'Serie'  => $serie['name'],
+        'Serie'  => $series_names,
         'Pachet' => $package ?: '—',
     );
 
@@ -197,7 +198,7 @@ function mindshows_journey_submit_enrollment_handler() {
         array(
             array(
                 mindshows_notify_email(),
-                'Înscriere nouă ' . $journey . ' (' . $serie['name'] . ') - ' . $name,
+                'Înscriere nouă ' . $journey . ' (' . $series_names . ') - ' . $name,
                 'Înscriere nouă Journeys',
                 'Trimis automat din platforma Mind Shows la ' . current_time('d.m.Y H:i') . '.',
                 array_merge($rows, array('Nume' => $name, 'Telefon' => $phone, 'Email' => $email, 'Oraș' => $city)),
