@@ -56,7 +56,6 @@ function mindshows_register_acf_fields() {
                 'sub_fields' => array(
                     array('key' => 'field_fp_forms_terms_link', 'label' => 'Terms Link', 'name' => 'terms_link', 'type' => 'text', 'default_value' => '/termeni-si-conditii/', 'instructions' => 'Pagina cu termenii si conditiile. Link relativ (ex. /termeni-si-conditii/) sau complet.'),
                     array('key' => 'field_fp_forms_notify_email', 'label' => 'Notification Email', 'name' => 'notify_email', 'type' => 'email', 'instructions' => 'Unde ajung notificarile pentru inscrierile Journeys, Development, IRL Gaming si solicitarile de pe pagina Service. Gol = emailul de administrare WordPress.'),
-                    array('key' => 'field_fp_forms_applicants', 'label' => 'Journeys: optiuni "Completez ca"', 'name' => 'applicants', 'type' => 'textarea', 'rows' => 4, 'default_value' => MINDSHOWS_APPLICANTS, 'instructions' => 'Optiunile din lista "Completez ca" de pe formularele Journeys, cate una pe linie. Gol = cele trei optiuni implicite. Dupa modificare, goleste cache-ul site-ului, altfel paginile de tabara pot arata lista veche.'),
                 ),
             ),
             array(
@@ -2052,6 +2051,15 @@ function mindshows_register_acf_fields() {
 			'rows' => '',
 			'placeholder' => '',
 			'new_lines' => '',
+		),
+		array(
+			'key' => 'field_jr_applicants',
+			'label' => 'Optiuni "Completez ca"',
+			'name' => 'applicants',
+			'type' => 'textarea',
+			'instructions' => 'Optiunile din lista "Completez ca" de pe formularele acestei tabere, cate una pe linie. Gol = cele trei optiuni implicite.',
+			'default_value' => MINDSHOWS_APPLICANTS,
+			'rows' => 4,
 		),
 	),
 	'location' => array(

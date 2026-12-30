@@ -112,10 +112,8 @@ add_action('init', 'mindshows_register_journey_enrollment_cpt', 5);
 
 define('MINDSHOWS_APPLICANTS', "Cadru didactic\nParticipant\nParinte");
 
-function mindshows_journey_applicants() {
-    $front = (int) get_option('page_on_front');
-    $forms = $front ? mindshows_field('forms', $front) : null;
-    $lines = is_array($forms) && !empty($forms['applicants']) ? mindshows_irl_lines(html_entity_decode($forms['applicants'], ENT_QUOTES, 'UTF-8')) : array();
+function mindshows_journey_applicants($post_id) {
+    $lines = mindshows_irl_lines(html_entity_decode((string) mindshows_field('applicants', $post_id), ENT_QUOTES, 'UTF-8'));
     return $lines ?: mindshows_irl_lines(MINDSHOWS_APPLICANTS);
 }
 
@@ -153,7 +151,7 @@ function mindshows_journey_submit_enrollment_handler() {
         $fail('Te rugăm să completezi corect toate câmpurile obligatorii.');
     }
 
-    if ($applicant !== null && !in_array($applicant, mindshows_journey_applicants(), true)) {
+    if ($applicant !== null && !in_array($applicant, mindshows_journey_applicants($post_id), true)) {
         $fail('Te rugăm să alegi o opțiune din lista „Completez ca”. Dacă lista s-a schimbat între timp, reîncarcă pagina.');
     }
 

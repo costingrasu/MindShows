@@ -18,7 +18,7 @@ $id = function ($name) use ($prefix) {
     $row('email', 'Email', '<input type="email" ' . $id('email') . ' placeholder="exemplu@email.com" autocomplete="email" maxlength="100">');
 
     $options = '<option value="">Alege o optiune</option>';
-    foreach (mindshows_journey_applicants() as $applicant) {
+    foreach (mindshows_journey_applicants($args['post_id']) as $applicant) {
         $options .= '<option value="' . esc_attr($applicant) . '">' . esc_html($applicant) . '</option>';
     }
     $row('applicant', 'Completez ca', '<select ' . $id('applicant') . '>' . $options . '</select>');
