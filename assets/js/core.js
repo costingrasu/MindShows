@@ -13,6 +13,7 @@
         location_type: { msg: 'Alege tipul locatiei.', test: function (v) { return v !== ''; } },
         objective: { msg: 'Alege obiectivul evenimentului.', test: function (v) { return v !== ''; } },
         game: { msg: 'Alege jocul.', test: function (v) { return v !== ''; } },
+        applicant: { msg: 'Alege o optiune.', test: function (v) { return v !== ''; } },
         package: { msg: 'Alege pachetul.', test: function (v) { return v !== ''; } },
         series: { msg: 'Alege seria.', test: function (v) { return v !== ''; } },
         terms: { msg: 'Trebuie să accepți termenii și condițiile.', test: function (v, el) { return el.checked; } }

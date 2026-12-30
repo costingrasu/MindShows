@@ -130,7 +130,8 @@
         form.addEventListener('change', function (e) {
             var el = e.target;
             if (el.name === 'route') {
-                checked('goals').concat(checked('formats')).forEach(function (box) { box.checked = false; });
+                checked('goals').concat(checked('formats'), checked('count'), checked('place_unknown')).forEach(function (box) { box.checked = false; });
+                place.value = '';
                 seen = 1;
             }
             if ((el.name === 'goals' || el.name === 'formats') && el.checked) {

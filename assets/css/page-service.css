@@ -212,11 +212,9 @@
 .service-symbol {
     position: absolute;
     z-index: -1;
-    background: #5B8CFF;
-    -webkit-mask: var(--symbol) center / contain no-repeat, linear-gradient(90deg, #000 60%, transparent);
-    -webkit-mask-composite: source-in;
-    mask: var(--symbol) center / contain no-repeat, linear-gradient(90deg, #000 60%, transparent);
-    mask-composite: intersect;
+    background: linear-gradient(90deg, #5B8CFF 60%, rgba(91, 140, 255, 0));
+    -webkit-mask: var(--symbol) center / contain no-repeat;
+    mask: var(--symbol) center / contain no-repeat;
     pointer-events: none;
 }
 

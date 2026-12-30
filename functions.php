@@ -33,7 +33,7 @@ add_action('after_setup_theme', 'journey_theme_setup');
 function journey_theme_scripts() {
   wp_enqueue_style('mindshows-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Outfit:wght@400;500;600;700;900&display=swap', array(), null);
   wp_enqueue_style('mindshows-style', get_stylesheet_uri(), array('mindshows-fonts'), '2.2.0');
-  wp_register_script('mindshows-core', get_template_directory_uri() . '/assets/js/core.js', array(), '1.2.1', true);
+  wp_register_script('mindshows-core', get_template_directory_uri() . '/assets/js/core.js', array(), '1.2.2', true);
 
   if (mindshows_is_home_view()) {
       wp_enqueue_style('theme-front-page', get_template_directory_uri() . '/assets/css/front-page.css', array('mindshows-style'), '2.1.0');
@@ -80,9 +80,9 @@ function journey_theme_scripts() {
   elseif (is_page_template('page-service.php')) {
       wp_enqueue_style('theme-single-development', get_template_directory_uri() . '/assets/css/single-development.css', array('mindshows-style'), '2.10.0');
       wp_enqueue_style('theme-booking', get_template_directory_uri() . '/assets/css/booking.css', array('theme-single-development'), '1.1.0');
-      wp_enqueue_style('theme-service', get_template_directory_uri() . '/assets/css/page-service.css', array('theme-booking'), '1.0.1');
+      wp_enqueue_style('theme-service', get_template_directory_uri() . '/assets/css/page-service.css', array('theme-booking'), '1.0.2');
       wp_enqueue_script('development-js', get_template_directory_uri() . '/assets/js/development.js', array('mindshows-core'), '2.11.0', true);
-      wp_enqueue_script('service-js', get_template_directory_uri() . '/assets/js/service.js', array('mindshows-core'), '1.0.0', true);
+      wp_enqueue_script('service-js', get_template_directory_uri() . '/assets/js/service.js', array('mindshows-core'), '1.0.1', true);
       wp_localize_script('service-js', 'serviceAjax', array(
           'url' => admin_url('admin-ajax.php'),
       ));

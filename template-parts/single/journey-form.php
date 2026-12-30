@@ -17,6 +17,12 @@ $id = function ($name) use ($prefix) {
     $row('phone', 'Nr. Telefon', '<input type="tel" ' . $id('phone') . ' placeholder="07XX XXX XXX" autocomplete="tel" inputmode="tel" maxlength="20">');
     $row('email', 'Email', '<input type="email" ' . $id('email') . ' placeholder="exemplu@email.com" autocomplete="email" maxlength="100">');
 
+    $options = '<option value="">Alege o optiune</option>';
+    foreach (mindshows_journey_applicants() as $applicant) {
+        $options .= '<option value="' . esc_attr($applicant) . '">' . esc_html($applicant) . '</option>';
+    }
+    $row('applicant', 'Completez ca', '<select ' . $id('applicant') . '>' . $options . '</select>');
+
     if ($args['with_package']) {
         $options = '<option value="">Alege pachetul dorit</option>';
         foreach ($packages as $pkg) {
