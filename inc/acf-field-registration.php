@@ -45,6 +45,7 @@ function mindshows_register_acf_fields() {
                     array('key' => 'field_fp_header_btn_text', 'label' => 'Button Text', 'name' => 'text', 'type' => 'text', 'default_value' => 'Sign Up'),
                     array('key' => 'field_fp_header_btn_link', 'label' => 'Button Link', 'name' => 'link', 'type' => 'text', 'default_value' => '/journeys/', 'instructions' => 'Link relativ (ex. /journeys/) sau complet (https://...).'),
                 ),
+            ),
             array(
                 'key' => 'field_fp_forms',
                 'label' => 'Sign-up Forms (all pages)',
@@ -57,7 +58,6 @@ function mindshows_register_acf_fields() {
                     array('key' => 'field_fp_forms_notify_email', 'label' => 'Notification Email', 'name' => 'notify_email', 'type' => 'email', 'instructions' => 'Unde ajung notificarile pentru inscrierile Journeys, Development, IRL Gaming si solicitarile de pe pagina Service. Gol = emailul de administrare WordPress.'),
                     array('key' => 'field_fp_forms_applicants', 'label' => 'Journeys: optiuni "Completez ca"', 'name' => 'applicants', 'type' => 'textarea', 'rows' => 4, 'default_value' => MINDSHOWS_APPLICANTS, 'instructions' => 'Optiunile din lista "Completez ca" de pe formularele Journeys, cate una pe linie. Gol = cele trei optiuni implicite. Dupa modificare, goleste cache-ul site-ului, altfel paginile de tabara pot arata lista veche.'),
                 ),
-            ),
             ),
             array(
                 'key' => 'field_fp_activity_buttons',
